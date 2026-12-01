@@ -1500,7 +1500,9 @@
 /* ─────────────  background music  ─────────────
    모바일 자동재생 정책: 잠금 해제 터치(또는 이미 열린 상태의 첫 터치) 안에서 play()를
    호출해야만 소리가 납니다. 그래서 재생 시작은 항상 사용자 제스처 안에서 하고,
-   볼륨은 0 → 0.35로 부드럽게 페이드인합니다. */
+   볼륨은 0 → 0.35로 부드럽게 페이드인합니다.
+   iOS Safari는 <audio>.volume 변경을 무시하므로 Web Audio 이득(gain)으로 볼륨을 조절하고,
+   Web Audio를 못 쓰는 환경에서는 element.volume으로 대체합니다. */
 (function () {
   'use strict';
 
@@ -1519,6 +1521,43 @@
   var fadeRaf = 0;
   var stopTimer = 0;
 
+  /* ── 볼륨: Web Audio gain 우선, 안 되면 element.volume ── */
+  var actx = null;
+  var gainNode = null;
+  var useGain = false;
+
+  function ensureAudioGraph() {
+    if (actx) {
+      if (actx.state === 'suspended') { try { actx.resume(); } catch (err) {} }
+      return useGain;
+    }
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    try {
+      actx = new AC();
+      var src = actx.createMediaElementSource(bgm);
+      gainNode = actx.createGain();
+      gainNode.gain.value = 0;
+      src.connect(gainNode);
+      gainNode.connect(actx.destination);
+      useGain = true;
+    } catch (err) {
+      actx = null; gainNode = null; useGain = false;
+    }
+    if (actx && actx.state === 'suspended') { try { actx.resume(); } catch (err) {} }
+    return useGain;
+  }
+
+  function setLevel(v) {
+    v = Math.max(0, Math.min(1, v));
+    if (useGain && gainNode) { gainNode.gain.value = v; if (bgm.volume !== 1) bgm.volume = 1; }
+    else bgm.volume = v;
+  }
+
+  function level() {
+    return (useGain && gainNode) ? gainNode.gain.value : bgm.volume;
+  }
+
   function paint() {
     var on = userOn && !videoHold && !bgm.paused;
     toggle.classList.toggle('is-on', on);
@@ -1530,15 +1569,15 @@
 
   function fadeTo(target, ms) {
     if (fadeRaf) { cancelAnimationFrame(fadeRaf); fadeRaf = 0; }
-    if (ms <= 0) { bgm.volume = target; return; }
-    var from = bgm.volume;
+    if (ms <= 0) { setLevel(target); return; }
+    var from = level();
     var t0 = 0;
-    if (Math.abs(from - target) < 0.005) { bgm.volume = target; return; }
+    if (Math.abs(from - target) < 0.005) { setLevel(target); return; }
     function step(ts) {
       if (!t0) t0 = ts;
       var k = Math.min(1, (ts - t0) / ms);
       var e = 1 - Math.pow(1 - k, 3);
-      bgm.volume = Math.max(0, Math.min(1, from + (target - from) * e));
+      setLevel(from + (target - from) * e);
       fadeRaf = (k < 1) ? requestAnimationFrame(step) : 0;
     }
     fadeRaf = requestAnimationFrame(step);
@@ -1548,13 +1587,18 @@
     if (videoHold) { paint(); return; }
     userOn = true;
     clearTimeout(stopTimer);
+    ensureAudioGraph();          /* 제스처 안에서 AudioContext를 깨워야 iOS에서 소리가 납니다 */
     if (!bgm.paused) { fadeTo(VOL, 500); paint(); return; }
 
-    bgm.volume = 0;
+    setLevel(0);
     var p;
     try { p = bgm.play(); } catch (err) { paint(); return; }
     if (p && typeof p.then === 'function') {
-      p.then(function () { fadeTo(VOL, ms == null ? FADE_RESUME : ms); paint(); })
+      p.then(function () {
+        if (actx && actx.state === 'suspended') { try { actx.resume(); } catch (err) {} }
+        fadeTo(VOL, ms == null ? FADE_RESUME : ms);
+        paint();
+      })
        .catch(function () { paint(); });   /* 자동재생이 막히면 조용히 물러납니다 */
     } else {
       fadeTo(VOL, ms == null ? FADE_RESUME : ms);
@@ -1568,7 +1612,7 @@
     fadeTo(0, ms == null ? FADE_OUT : ms);
     stopTimer = setTimeout(function () {
       try { bgm.pause(); } catch (err) {}
-      bgm.volume = VOL;
+      setLevel(VOL);
       paint();
     }, (ms == null ? FADE_OUT : ms) + 60);
   }
@@ -1623,6 +1667,18 @@
   }
 
   paint();
+
+  /* 진단용: 현재 재생 방식과 볼륨 (테스트·문제 확인용) */
+  window.__bgmDebug = function () {
+    return {
+      paused: bgm.paused,
+      gainPath: useGain,
+      level: +level().toFixed(3),
+      ctx: actx ? actx.state : null,
+      videoHold: videoHold,
+      userOn: userOn
+    };
+  };
 })();
 </script>
 </body>

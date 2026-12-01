@@ -491,6 +491,7 @@
     color:var(--wax);opacity:0;transition:opacity .3s var(--ease);
   }
   .lock-msg.is-show{opacity:1}
+  .lock-msg.is-nudge{color:var(--ink-faint)}
   .lock-btn{
     display:block;width:100%;max-width:186px;margin:20px auto 0;padding:13px 10px;
     border:1px solid rgba(180,139,76,.55);border-radius:999px;
@@ -829,12 +830,14 @@
     clearTimeout(shakeTimer);
     lock.classList.remove('is-error');
     msg.classList.remove('is-show');
+    msg.classList.remove('is-nudge');
     msg.textContent = '';
     input.removeAttribute('aria-invalid');
   }
 
   function showError() {
     input.setAttribute('aria-invalid', 'true');
+    msg.classList.remove('is-nudge');
     msg.textContent = '힌트: 우리가 처음 만난 해 💛';
     msg.classList.add('is-show');
 
@@ -872,14 +875,25 @@
     }, 640);
   }
 
+  /* 열기 버튼·엔터를 눌렀는데 자릿수가 모자랄 때의 조용한 안내 */
+  function nudge() {
+    if (lock.classList.contains('is-error')) return;
+    msg.classList.add('is-nudge');
+    msg.textContent = '네 자리 숫자를 입력해 주세요';
+    msg.classList.add('is-show');
+  }
+
   function digitsIn() {
     return (input.value || '').replace(/[^0-9]/g, '');
   }
 
-  function submit() {
+  function submit(explicit) {
     if (root.getAttribute('data-gate') === OPEN) return;
     var v = digitsIn();
-    if (v.length !== 4) return;
+    if (v.length !== 4) {
+      if (explicit) nudge();
+      return;
+    }
 
     if (sha256Hex(SALT + v) === TARGET) {
       clearTimeout(busyTimer);
@@ -900,13 +914,13 @@
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    submit();
+    submit(true);
   });
 
   input.addEventListener('input', function () {
     var digits = (input.value || '').replace(/[^0-9]/g, '').slice(0, 4);
     if (input.value !== digits) input.value = digits;
-    if (lock.classList.contains('is-error')) clearError();
+    if (msg.textContent) clearError();
     if (digits.length === 4) submit();
   });
 

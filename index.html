@@ -72,7 +72,7 @@
   .page{
     position:relative;z-index:1;
     max-width:480px;margin:0 auto;
-    padding:34px 20px calc(46px + env(safe-area-inset-bottom));
+    padding:34px 20px calc(74px + env(safe-area-inset-bottom));
   }
 
   /* ─────────────  preview banner  ───────────── */
@@ -168,13 +168,14 @@
   .envelopes{list-style:none;margin:0;padding:0;display:grid;gap:15px}
 
   .env{
-    display:block;width:100%;padding:0;border:0;background:none;font:inherit;color:inherit;
+    position:relative;display:block;width:100%;padding:0;border:0;background:none;font:inherit;color:inherit;
     text-align:left;cursor:pointer;border-radius:18px;
     -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+    perspective:760px;
   }
   .env:focus-visible{outline:2px solid var(--gold-2);outline-offset:3px}
   .env-inner{
-    position:relative;display:block;overflow:hidden;border-radius:18px;
+    position:relative;z-index:2;display:block;overflow:hidden;border-radius:18px;
     padding:19px 20px 17px;
     background:linear-gradient(157deg,#FFFDF6 0%,#FBF1DE 52%,#F5E7CD 100%);
     border:1px solid var(--gold-line);
@@ -238,6 +239,106 @@
   }
   .env.is-open .env-title{color:#33281E}
 
+  /* ── 열림 모션: 왁스 봉인 깨짐 · 플랩 열림 · 편지지 솟아오름 ── */
+  .env-letter{
+    position:absolute;z-index:1;left:12%;right:12%;top:2px;height:150px;
+    padding:15px 14px 0;border-radius:7px 7px 0 0;
+    background:linear-gradient(180deg,#FFFEF8 0%,#FCF2E0 70%,#F8EBD5 100%);
+    border:1px solid rgba(180,139,76,.34);border-bottom:0;
+    box-shadow:0 -10px 22px -16px rgba(90,66,34,.55), inset 0 1px 0 #fff;
+    transform:translateY(56px);opacity:0;overflow:hidden;pointer-events:none;
+    transition:transform .56s var(--ease), opacity .32s var(--ease);
+  }
+  .env-letter i{display:block;height:1px;margin:0 0 11px;background:rgba(180,139,76,.32)}
+  .env-letter i:nth-of-type(1){width:100%}
+  .env-letter i:nth-of-type(2){width:78%}
+  .env-letter i:nth-of-type(3){width:56%}
+  .env-letter b{
+    display:block;margin:11px 0 0;text-align:right;font-weight:400;
+    font-family:var(--serif);font-size:12px;letter-spacing:.1em;color:rgba(164,64,61,.72);
+  }
+  .env.is-opening .env-letter{transform:translateY(-52px);opacity:1;transition-delay:.1s}
+
+  .env-lid{
+    position:absolute;left:0;right:0;top:0;height:43%;z-index:3;pointer-events:none;
+    opacity:0;transform-origin:top center;transform:rotateX(0deg);
+    will-change:transform,opacity;
+  }
+  .env-lid svg{display:block;width:100%;height:100%;overflow:visible}
+  .env-lid path{
+    stroke:rgba(180,139,76,.5);stroke-width:.9;
+    vector-effect:non-scaling-stroke;stroke-linejoin:round;
+  }
+  .env.is-opening .env-lid{animation:lidOpen .56s cubic-bezier(.32,.06,.3,1) .05s both}
+  @keyframes lidOpen{
+    0%{opacity:0;transform:rotateX(0deg);animation-timing-function:linear}
+    12%{opacity:1;transform:rotateX(-11deg);animation-timing-function:cubic-bezier(.35,.5,.4,1)}
+    58%{opacity:1;transform:rotateX(-82deg);animation-timing-function:linear}
+    100%{opacity:0;transform:rotateX(-106deg)}
+  }
+
+  .seal-fx{
+    position:absolute;right:17px;top:50%;width:60px;height:60px;margin-top:-30px;z-index:6;
+    pointer-events:none;opacity:0;
+  }
+  .env.is-opening .seal-fx{opacity:1}
+  .seal-half{position:absolute;inset:0}
+  .seal-half svg{display:block;width:100%;height:100%;overflow:visible}
+  .seal-half text{
+    font-family:'Cormorant Garamond',serif;font-size:27px;font-style:italic;font-weight:500;
+    fill:#F9E9DE;letter-spacing:1px;
+  }
+  .seal-half.h-l{
+    clip-path:polygon(0 0,55% 4%,47% 26%,57% 49%,46% 72%,53% 100%,0 100%);
+    filter:drop-shadow(0 4px 6px rgba(96,26,26,.3));
+  }
+  .seal-half.h-r{
+    clip-path:polygon(55% 4%,100% 0,100% 100%,53% 100%,46% 72%,57% 49%,47% 26%);
+    filter:drop-shadow(0 4px 6px rgba(96,26,26,.3));
+  }
+  .env.is-opening .seal-half.h-l{animation:sealHalfL .62s cubic-bezier(.36,.62,.44,1) .02s both}
+  .env.is-opening .seal-half.h-r{animation:sealHalfR .62s cubic-bezier(.36,.62,.44,1) .02s both}
+  @keyframes sealHalfL{
+    0%{opacity:1;transform:translate(0,0) rotate(0deg) scale(1)}
+    38%{opacity:1;transform:translate(-5px,5px) rotate(-7deg) scale(1)}
+    62%{opacity:1;transform:translate(-12px,19px) rotate(-19deg) scale(.95)}
+    100%{opacity:0;transform:translate(-23px,36px) rotate(-33deg) scale(.86)}
+  }
+  @keyframes sealHalfR{
+    0%{opacity:1;transform:translate(0,0) rotate(0deg) scale(1)}
+    38%{opacity:1;transform:translate(5px,4px) rotate(7deg) scale(1)}
+    62%{opacity:1;transform:translate(11px,21px) rotate(17deg) scale(.95)}
+    100%{opacity:0;transform:translate(22px,39px) rotate(29deg) scale(.86)}
+  }
+  .wax-shard{
+    position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;
+    border-radius:2px 1px 2px 1px;background:#A4403D;opacity:0;
+  }
+  .wax-shard.g{background:linear-gradient(150deg,#EBD9B4,#C79A55)}
+  .wax-shard.s{width:3px;height:3px;margin:-1.5px 0 0 -1.5px}
+  .env.is-opening .wax-shard{animation:shardFly .68s cubic-bezier(.2,.7,.3,1) var(--d,0ms) both}
+  @keyframes shardFly{
+    0%{opacity:0;transform:translate(0,0) rotate(0deg) scale(.5)}
+    15%{opacity:.95}
+    100%{opacity:0;transform:translate(var(--x,0px),var(--y,0px)) rotate(var(--r,40deg)) scale(1)}
+  }
+
+  .env.is-cracking .seal{animation:sealCrack .26s var(--ease) both}
+  @keyframes sealCrack{
+    0%{transform:rotate(-9deg) scale(.94);filter:drop-shadow(0 5px 7px rgba(96,26,26,.32))}
+    52%{transform:rotate(-9deg) scale(1.07);filter:drop-shadow(0 0 15px rgba(232,196,128,.95)) drop-shadow(0 3px 5px rgba(96,26,26,.28))}
+    100%{transform:rotate(-9deg) scale(1.03);filter:drop-shadow(0 0 9px rgba(232,196,128,.85)) drop-shadow(0 3px 5px rgba(96,26,26,.28))}
+  }
+  .env.is-opening .seal{opacity:0;transition:opacity .12s var(--ease)}
+  .env.is-cracking .env-inner,
+  .env.is-opening .env-inner{box-shadow:0 18px 36px -22px rgba(90,66,34,.8), inset 0 1px 0 #FFFEF9, 0 0 0 1px rgba(216,182,120,.5)}
+
+  /* 열림 연출을 처음부터 다시 볼 수 있도록, 닫을 때 상태를 즉시 원복 */
+  .env.is-reset,
+  .env.is-reset *,
+  .env.is-reset *::after,
+  .env.is-reset *::before{transition:none!important;animation:none!important}
+
   /* shake */
   .env-inner.shake{animation:shake .5s cubic-bezier(.36,.07,.19,.97)}
   @keyframes shake{
@@ -248,6 +349,69 @@
     62%{transform:translateX(3px) rotate(.3deg)}
     80%{transform:translateX(-1.5px) rotate(-.15deg)}
     100%{transform:translateX(0) rotate(0)}
+  }
+
+  /* ─────────────  behind the scenes (쿠키 · 제작 비하인드)  ───────────── */
+  .behind{margin:44px 0 0}
+  .behind[hidden]{display:none}
+  .behind-card{
+    position:relative;padding:19px 17px 17px;border-radius:18px;overflow:hidden;
+    background:linear-gradient(160deg,#FFFDF5 0%,#FBF0DA 58%,#F6E8CD 100%);
+    border:1px solid rgba(180,139,76,.34);
+    box-shadow:0 16px 34px -26px rgba(90,66,34,.72), inset 0 1px 0 #FFFEF9;
+  }
+  .behind-card::before{
+    content:'';position:absolute;left:14px;right:14px;top:0;height:1px;
+    background:repeating-linear-gradient(90deg,rgba(180,139,76,.42) 0 5px,transparent 5px 11px);
+  }
+  .behind-kicker{
+    margin:2px 0 0;font-family:var(--serif);font-size:9px;letter-spacing:.26em;
+    text-transform:uppercase;color:var(--gold);
+  }
+  .behind-title{margin:9px 0 0;font-weight:400;font-size:16px;line-height:1.45;letter-spacing:.01em;color:#3B2F24}
+  .behind-sub{margin:7px 0 0;font-size:10.5px;line-height:1.7;color:var(--ink-faint);letter-spacing:.01em}
+  .behind-toggle{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;
+    margin:15px 0 0;padding:11px 15px;border-radius:999px;
+    border:1px solid rgba(180,139,76,.45);
+    background:linear-gradient(178deg, rgba(255,253,247,.95), rgba(246,232,206,.82));
+    color:#5A462E;font-family:var(--kr);font-size:12px;line-height:1.4;letter-spacing:.02em;
+    text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;
+    box-shadow:0 10px 20px -18px rgba(90,66,34,.8), inset 0 1px 0 rgba(255,255,255,.9);
+  }
+  .behind-toggle:active{transform:translateY(1px) scale(.995)}
+  .behind-toggle:focus-visible{outline:2px solid var(--gold-2);outline-offset:3px}
+  .bt-chev{flex:none;font-size:10px;color:var(--gold);transition:transform .35s var(--ease)}
+  .behind-toggle[aria-expanded="true"] .bt-chev{transform:rotate(180deg)}
+  .behind-panel{overflow:hidden;max-height:0;opacity:0;transition:max-height .5s var(--ease), opacity .32s var(--ease)}
+  .behind-panel[hidden]{display:none}
+  .behind-panel.is-open{max-height:1600px;opacity:1}
+  .behind-list{list-style:none;margin:17px 0 0;padding:0 0 0 17px;position:relative}
+  .behind-list::before{
+    content:'';position:absolute;left:4px;top:7px;bottom:9px;width:1px;
+    background:linear-gradient(180deg,var(--gold-line),rgba(180,139,76,.06));
+  }
+  .bh{position:relative;margin:0 0 15px;font-size:11.5px;line-height:1.72;color:#5B4936;letter-spacing:.005em}
+  .bh:last-child{margin-bottom:2px}
+  .bh::before{
+    content:'';position:absolute;left:-17px;top:5px;width:7px;height:7px;border-radius:50%;
+    background:var(--cream);border:1px solid var(--gold);box-shadow:0 0 0 3px rgba(251,245,233,.9);
+  }
+  .bh-time{
+    display:block;font-family:var(--serif);font-size:9.5px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--gold);
+  }
+  .bh-time em{font-style:normal;color:var(--ink-faint);letter-spacing:.06em;margin-left:5px;text-transform:none;font-family:var(--kr);font-size:9.5px}
+  .bh-txt{display:block;margin-top:3px}
+  .bh-txt b{font-weight:400;color:#8C443A}
+  .behind-letter{
+    margin:18px 0 0;padding:15px 14px 13px;border-radius:13px;
+    background:rgba(255,255,255,.62);border:1px dashed rgba(180,139,76,.42);
+    font-size:12px;line-height:1.85;color:#4C3D2C;letter-spacing:.01em;
+  }
+  .behind-letter b{
+    display:block;margin-top:11px;text-align:right;font-weight:400;
+    font-family:var(--serif);font-size:11px;letter-spacing:.06em;color:#8A6B3E;
   }
 
   /* ─────────────  footer  ───────────── */
@@ -267,7 +431,7 @@
 
   /* ─────────────  background music toggle  ───────────── */
   .bgm-toggle{
-    position:fixed;top:calc(12px + env(safe-area-inset-top));right:14px;z-index:62;
+    position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));right:16px;z-index:55;
     width:38px;height:38px;padding:0;border-radius:50%;
     border:1px solid var(--gold-line);
     background:linear-gradient(160deg,rgba(255,253,247,.94),rgba(246,232,206,.88));
@@ -280,7 +444,6 @@
   }
   .bgm-toggle[hidden]{display:none!important}
   html:not([data-gate="open"]) .bgm-toggle{display:none}
-  body.is-preview .bgm-toggle{top:calc(46px + env(safe-area-inset-top))}
   .bgm-toggle:active{transform:scale(.93)}
   .bgm-toggle:focus-visible{outline:2px solid var(--gold-2);outline-offset:3px}
   .bgm-ico{display:block;line-height:1;font-size:14px;filter:saturate(.72)}
@@ -304,7 +467,7 @@
 
   /* ─────────────  toast  ───────────── */
   .toast{
-    position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));z-index:70;
+    position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom));z-index:70;
     transform:translate(-50%,16px);opacity:0;pointer-events:none;
     max-width:min(360px,calc(100vw - 40px));
     padding:12px 18px;border-radius:14px;
@@ -351,6 +514,7 @@
     -webkit-tap-highlight-color:transparent;
   }
   .sheet-close:active{background:var(--cream-deep)}
+  .sheet-close:focus-visible{outline:2px solid var(--gold-2);outline-offset:2px}
   .sheet-date{
     margin:6px 0 0;font-family:var(--serif);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);
   }
@@ -456,6 +620,7 @@
     .env-title{font-size:16px}
     .env-inner{padding:17px 17px 15px}
     .seal{width:54px;height:54px;margin-top:-27px;right:14px}
+    .seal-fx{width:54px;height:54px;margin-top:-27px;right:14px}
     .env-head,.env-title,.env-meta{padding-right:68px}
     .tl-label{font-size:9.5px}
     .tl-ticket{font-size:8px;letter-spacing:.1em}
@@ -489,9 +654,12 @@
       radial-gradient(70% 40% at 100% 10%, rgba(255,255,255,.72), rgba(255,255,255,0) 66%),
       rgba(251,245,233,.93);
     -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
-    transition:opacity .55s var(--ease), transform .55s var(--ease), filter .55s var(--ease);
+    transition:opacity .5s var(--ease), transform .5s var(--ease), filter .5s var(--ease);
   }
-  .lock.is-leaving{opacity:0;transform:scale(1.015);pointer-events:none}
+  .lock.is-leaving{
+    opacity:0;transform:scale(1.02);pointer-events:none;
+    transition:opacity 1.05s var(--ease) .34s, transform 1.05s var(--ease) .34s, filter 1.05s var(--ease) .34s;
+  }
   .lock-card{position:relative;width:100%;max-width:322px;margin:auto;text-align:center}
   .lock-seal{width:58px;height:58px;margin:0 auto 8px;opacity:.95;filter:drop-shadow(0 6px 10px rgba(96,26,26,.26))}
   .lock-seal svg{display:block;width:100%;height:100%;overflow:visible}
@@ -572,24 +740,25 @@
   .lock-pv[hidden]{display:none}
 
   /* ─────────────  unlock celebration (봉인 해제 연출)  ───────────── */
-  html[data-gate="open"] .page.is-rising{animation:pageRise 1.05s cubic-bezier(.22,.61,.36,1) both}
+  html[data-gate="open"] .page.is-rising{animation:pageRise 1.5s cubic-bezier(.22,.61,.36,1) .46s both}
   @keyframes pageRise{
-    0%{opacity:0;transform:translateY(18px)}
-    55%{opacity:1}
+    0%{opacity:0;transform:translateY(22px)}
+    40%{opacity:1}
     100%{opacity:1;transform:none}
   }
 
-  .lock.is-ok .lock-seal{animation:sealBurst .92s var(--ease) both}
+  .lock.is-ok .lock-seal{animation:sealBurst 1.3s var(--ease) both}
   @keyframes sealBurst{
     0%{transform:scale(1);opacity:.95}
-    32%{transform:scale(1.18);opacity:1;filter:drop-shadow(0 0 18px rgba(226,186,116,.9))}
-    100%{transform:scale(1.62);opacity:0;filter:drop-shadow(0 0 26px rgba(226,186,116,0))}
+    22%{transform:scale(1.13);opacity:1;filter:drop-shadow(0 0 15px rgba(226,186,116,.8))}
+    58%{transform:scale(1.26);opacity:1;filter:drop-shadow(0 0 23px rgba(226,186,116,.9))}
+    100%{transform:scale(1.7);opacity:0;filter:drop-shadow(0 0 30px rgba(226,186,116,0))}
   }
-  .lock.is-ok .lock-card{animation:cardLift .86s var(--ease) both}
+  .lock.is-ok .lock-card{animation:cardLift 1.25s var(--ease) both}
   @keyframes cardLift{
     0%{opacity:1;transform:translateY(0);filter:blur(0)}
-    38%{opacity:1;transform:translateY(-4px)}
-    100%{opacity:0;transform:translateY(-14px);filter:blur(2.5px)}
+    44%{opacity:1;transform:translateY(-5px)}
+    100%{opacity:0;transform:translateY(-22px);filter:blur(3px)}
   }
 
   .unlock-fx{position:fixed;inset:0;z-index:85;pointer-events:none;overflow:hidden}
@@ -601,11 +770,12 @@
     background:radial-gradient(circle,
       rgba(255,249,232,.80) 0%, rgba(240,209,155,.42) 34%, rgba(226,186,116,0) 72%);
   }
-  .unlock-flare.is-in{animation:flareIn .98s var(--ease) both}
+  .unlock-flare.is-in{animation:flareIn 1.6s var(--ease) both}
   @keyframes flareIn{
-    0%{opacity:0;transform:scale(.34)}
-    26%{opacity:.95}
-    100%{opacity:0;transform:scale(1.2)}
+    0%{opacity:0;transform:scale(.32)}
+    22%{opacity:.92}
+    62%{opacity:.5;transform:scale(1.02)}
+    100%{opacity:0;transform:scale(1.26)}
   }
   .unlock-greet{
     position:absolute;left:50%;top:50%;width:min(86vw,320px);margin:0;box-sizing:border-box;
@@ -621,12 +791,12 @@
     display:block;margin-top:4px;font-family:var(--serif);font-weight:400;
     font-size:10px;letter-spacing:.3em;color:rgba(150,116,66,.8);text-transform:uppercase;
   }
-  .unlock-greet.is-in{animation:greetIn 1.12s var(--ease) both}
+  .unlock-greet.is-in{animation:greetIn 2.35s var(--ease) both}
   @keyframes greetIn{
-    0%{opacity:0;transform:translate(-50%,-34%) scale(.955)}
-    14%{opacity:1}
-    70%{opacity:1;transform:translate(-50%,-51%) scale(1)}
-    100%{opacity:0;transform:translate(-50%,-56%) scale(1.012)}
+    0%{opacity:0;transform:translate(-50%,-36%) scale(.955);animation-timing-function:cubic-bezier(.2,.8,.3,1)}
+    7%{opacity:1;transform:translate(-50%,-42%) scale(1);animation-timing-function:cubic-bezier(.3,.6,.4,1)}
+    64%{opacity:1;transform:translate(-50%,-50%) scale(1);animation-timing-function:linear}
+    100%{opacity:0;transform:translate(-50%,-57%) scale(1.014)}
   }
 </style>
 </head>
@@ -715,7 +885,7 @@
     <div class="rule"><i>◆</i></div>
 
     <figure class="ticket">
-      <img src="./ticket.png" width="1080" height="720" alt="Family Anniversary Week 보딩패스 티켓 — DEC 8 ~ DEC 15, 2026, JY &amp; YJ &amp; YOONSEOx">
+      <img src="./ticket.png" width="1080" height="720" alt="Family Anniversary Week 보딩패스 티켓 — DEC 8 ~ DEC 15, 2026, JY &amp; YJ &amp; YOONSE">
     </figure>
 
     <ol class="timeline" aria-label="기념일 위크 일정">
@@ -817,9 +987,56 @@
     </ul>
   </section>
 
+  <!-- 3통이 모두 열린 뒤(12.15 이후 · 미리보기)에만 모습을 드러내는 쿠키 -->
+  <section class="behind" id="behindCard" aria-labelledby="behindTitle" hidden>
+    <div class="behind-card">
+      <p class="behind-kicker">🎬 Cookie · Behind the scenes</p>
+      <h2 class="behind-title" id="behindTitle">이 페이지의 좌충우돌 제작기</h2>
+      <p class="behind-sub">2026.12.01 하루 · 남편과 AI 비서 피클의 기록</p>
+
+      <button class="behind-toggle" type="button" id="behindToggle" aria-expanded="false" aria-controls="behindPanel">
+        <span class="bt-label">쿠키 · 제작 비하인드 열어보기</span>
+        <span class="bt-chev" aria-hidden="true">▾</span>
+      </button>
+
+      <div class="behind-panel" id="behindPanel" hidden>
+        <ol class="behind-list">
+          <li class="bh">
+            <span class="bh-time">09:19 <em>출근길 지하철</em></span>
+            <span class="bh-txt">“12/8·12/11·12/15 기념일 위크, 뭐 센스 있는 거 없을까?” 즉흥 기획이 시작됐다.</span>
+          </li>
+          <li class="bh">
+            <span class="bh-time">09:25 <em>인덕원역 부근</em></span>
+            <span class="bh-txt">손편지 · 영상편지 아이디어에 신나서 <b>“아내를 펑펑 울리겠어 ㅎㅎㅎㅎ”</b> 선언.</span>
+          </li>
+          <li class="bh">
+            <span class="bh-time">09:38</span>
+            <span class="bh-txt">비밀번호는 우리가 처음 연애를 시작한 해 <b>2022</b>로 잠금. 틀릴 때 놀리는 멘트까지 3단계로 장착!</span>
+          </li>
+          <li class="bh">
+            <span class="bh-time">09:57 — 10:00</span>
+            <span class="bh-txt">“카톡으로 보낼 때 썸네일 예쁘게 떠야지” 그리고 “겨울 재즈 캐롤도 깔아줘!”</span>
+          </li>
+          <li class="bh">
+            <span class="bh-time">12:30 <em>점심시간</em></span>
+            <span class="bh-txt">손편지 퀄리티를 높이려고 사진 대신 스캔본, 한 줄씩 스크롤링 연출까지 주문.</span>
+          </li>
+          <li class="bh">
+            <span class="bh-time">18:44 <em>퇴근길 지하철</em></span>
+            <span class="bh-txt">“효과 너무 빨라! 여운 좀 느끼게 천천히, 왁스 봉인도 깨지게 해줘!” — 그리고 AI 비서 피클에게 푸터 오타 <b>YOONSEOx</b>가 딱 걸렸다 👀</span>
+          </li>
+        </ol>
+        <p class="behind-letter">
+          영주야, 몰래 준비하느라 출퇴근길 내내 휴대폰만 붙잡고 있었어. 울다가 살짝 웃었길 바라며... 사랑해!
+          <b>— 준영 &amp; AI 비서 피클 올림</b>
+        </p>
+      </div>
+    </div>
+  </section>
+
   <footer class="foot">
     <div class="foot-line"><i>❄</i></div>
-    <p class="foot-names">JY <b>♥</b> YJ <b>♥</b> YOONSEOx</p>
+    <p class="foot-names">JY <b>♥</b> YJ <b>♥</b> YOONSEO</p>
     <p class="foot-motto">Memories · Love · Forever</p>
     <p class="foot-note">봉투를 누르면 편지가 열려요<br>손편지 사진은 두 손가락으로 확대, 영상편지는 그 자리에서 재생됩니다</p>
   </footer>
@@ -1104,23 +1321,23 @@
     var parts = [];
     var i, p;
 
-    for (i = 0; i < 46; i++) {
-      var heart = Math.random() < .3;
+    for (i = 0; i < 58; i++) {
+      var heart = Math.random() < .32;
       var ang = Math.random() * Math.PI * 2;
       var rad = Math.pow(Math.random(), .72) * spread;
       parts.push({
         heart: heart,
-        delay: Math.random() * 320,
+        delay: Math.random() * 620,
         x0: cx + Math.cos(ang) * rad,
         y0: cy + Math.sin(ang) * rad * .74,
-        vx: Math.cos(ang) * (9 + Math.random() * 26),
-        vy: -(26 + Math.random() * 76),
-        size: heart ? (9 + Math.random() * 10) : (7 + Math.random() * 13),
+        vx: Math.cos(ang) * (6 + Math.random() * 18),
+        vy: -(16 + Math.random() * 44),
+        size: heart ? (9 + Math.random() * 11) : (7 + Math.random() * 13),
         rot: Math.random() * Math.PI * 2,
-        vrot: (Math.random() - .5) * 1.7,
+        vrot: (Math.random() - .5) * .95,
         sway: Math.random() * Math.PI * 2,
-        alpha: heart ? .88 : .96,
-        life: 560 + Math.random() * 400
+        alpha: heart ? .9 : .96,
+        life: 1020 + Math.random() * 560
       });
     }
 
@@ -1139,14 +1356,14 @@
         if (age < 0 || age > p.life) continue;
         var k = age / p.life;
         var tt = age / 1000;
-        var x = p.x0 + p.vx * tt + Math.sin(p.sway + tt * 2.2) * 7 * k;
-        var y = p.y0 + p.vy * tt + 52 * tt * tt;
+        var x = p.x0 + p.vx * tt + Math.sin(p.sway + tt * 1.7) * 9 * k;
+        var y = p.y0 + p.vy * tt + 40 * tt * tt;
         var a = 1;
-        if (age < 110) a = age / 110;
-        var fadeFrom = p.life * .56;
+        if (age < 140) a = age / 140;
+        var fadeFrom = p.life * .62;
         if (age > fadeFrom) a *= 1 - (age - fadeFrom) / (p.life - fadeFrom);
         if (a <= 0) continue;
-        var sz = p.size * (.86 + .14 * Math.sin(tt * 6 + p.sway));
+        var sz = p.size * (.86 + .14 * Math.sin(tt * 4.4 + p.sway));
         ctx.globalAlpha = Math.min(1, a) * p.alpha;
         ctx.save();
         ctx.translate(x, y);
@@ -1156,12 +1373,12 @@
       }
       ctx.globalAlpha = 1;
 
-      if (el > 1280) { fxRaf = 0; return; }
+      if (el > 2360) { fxRaf = 0; return; }
       fxRaf = requestAnimationFrame(frame);
     }
 
     fxRaf = requestAnimationFrame(frame);
-    fxTimer = setTimeout(fxCleanup, 1340);   /* 혹시 프레임이 멈춰도 확실히 정리 */
+    fxTimer = setTimeout(fxCleanup, 2520);   /* 혹시 프레임이 멈춰도 확실히 정리 */
   }
 
   function unlock() {
@@ -1195,10 +1412,10 @@
         main.setAttribute('tabindex', '-1');
         try { main.focus({ preventScroll: true }); } catch (err) {}
       }
-    }, reduceMotion ? 240 : 920);
+    }, reduceMotion ? 240 : 2080);
 
     if (main && !reduceMotion) {
-      setTimeout(function () { main.classList.remove('is-rising'); }, 1180);
+      setTimeout(function () { main.classList.remove('is-rising'); }, 2150);
     }
   }
 
@@ -1402,16 +1619,102 @@
   })();
 
   /* ────────────────────────────  envelopes  ──────────────────────────── */
-  var envelopes = $$('.env').map(function (btn) {
+  var REDUCE = false;
+  try { REDUCE = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (err) {}
+
+  /* 봉투 위로 솟아오를 편지지 · 윗덮개(플랩) · 깨질 왁스 봉인 두 조각과 파편을 미리 깔아 둡니다 */
+  function decorate(btn, n) {
+    var seal = $('.seal', btn);
+    if (!seal) return;
+    var letter = ($('text', seal) || {}).textContent || '♥';
+
+    var slip = document.createElement('span');
+    slip.className = 'env-letter';
+    slip.setAttribute('aria-hidden', 'true');
+    slip.innerHTML = '<i></i><i></i><i></i><b>♥</b>';
+    btn.appendChild(slip);
+
+    var lid = document.createElement('span');
+    lid.className = 'env-lid';
+    lid.setAttribute('aria-hidden', 'true');
+    lid.innerHTML = '<svg viewBox="0 0 100 60" preserveAspectRatio="none">' +
+      '<defs><linearGradient id="lidg' + n + '" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0%" stop-color="#F1E0C1"/><stop offset="58%" stop-color="#FAEEDA"/>' +
+        '<stop offset="100%" stop-color="#FDF7EA"/>' +
+      '</linearGradient></defs>' +
+      '<path d="M0.6 0.8 H99.4 L50 57 Z" fill="url(#lidg' + n + ')"/></svg>';
+    btn.appendChild(lid);
+
+    var fx = document.createElement('span');
+    fx.className = 'seal-fx';
+    fx.setAttribute('aria-hidden', 'true');
+    var half = function (cls) {
+      return '<span class="seal-half ' + cls + '"><svg viewBox="0 0 100 100"><use href="#seal-shape"/>' +
+             '<text x="50" y="60" text-anchor="middle">' + letter + '</text></svg></span>';
+    };
+    fx.innerHTML = half('h-l') + half('h-r');
+
+    for (var i = 0; i < 11; i++) {
+      var sh = document.createElement('span');
+      sh.className = 'wax-shard' + (Math.random() < .38 ? ' g' : '') + (Math.random() < .4 ? ' s' : '');
+      var ang = Math.random() * Math.PI * 2;
+      var dist = 15 + Math.random() * 27;
+      sh.style.setProperty('--x', (Math.cos(ang) * dist).toFixed(1) + 'px');
+      sh.style.setProperty('--y', (Math.sin(ang) * dist * .82 + 13).toFixed(1) + 'px');
+      sh.style.setProperty('--r', Math.round((Math.random() - .5) * 300) + 'deg');
+      sh.style.setProperty('--d', Math.round(Math.random() * 90) + 'ms');
+      fx.appendChild(sh);
+    }
+    btn.appendChild(fx);
+  }
+
+  var envelopes = $$('.env').map(function (btn, idx) {
+    decorate(btn, idx);
     return {
       btn: btn,
       inner: $('.env-inner', btn),
       meta: $('[data-count]', btn),
       day: btn.getAttribute('data-day'),
       target: Date.parse(btn.getAttribute('data-target')),
-      unlocked: false
+      unlocked: false,
+      busy: false,
+      timers: []
     };
   });
+
+  function clearEnvTimers(env) {
+    (env.timers || []).forEach(clearTimeout);
+    env.timers = [];
+  }
+
+  /* 왁스 봉인이 금빛으로 갈라지고(150ms) → 두 조각과 파편이 튀며 봉투가 열리고
+     플랩이 젖혀지며 편지지가 솟아오릅니다. 0.88초 뒤에 편지 모달이 이어받습니다. */
+  function openEnvelope(env) {
+    if (env.busy) return;
+    env.busy = true;
+    clearEnvTimers(env);
+    var b = env.btn;
+    b.classList.remove('is-opening');
+    void b.offsetWidth;
+    b.classList.add('is-cracking');
+    env.timers.push(setTimeout(function () { b.classList.add('is-opening'); }, 150));
+    env.timers.push(setTimeout(function () { openSheet(env.day); }, 880));
+    env.timers.push(setTimeout(function () { env.busy = false; }, 1150));
+  }
+
+  function resetEnvelopes() {
+    envelopes.forEach(function (env) {
+      clearEnvTimers(env);
+      env.busy = false;
+      env.btn.classList.add('is-reset');
+      env.btn.classList.remove('is-cracking', 'is-opening');
+    });
+    requestAnimationFrame(function () {
+      setTimeout(function () {
+        envelopes.forEach(function (env) { env.btn.classList.remove('is-reset'); });
+      }, 90);
+    });
+  }
 
   function unlock(env, silent) {
     if (env.unlocked) return;
@@ -1438,6 +1741,7 @@
       }
       env.meta.textContent = countdownText(env.target);
     });
+    syncBehind();
   }
 
   if (PREVIEW) document.body.classList.add('is-preview');
@@ -1456,7 +1760,8 @@
         showToast('12월 ' + m + '일 자정(00:00)에 열립니다 💌');
         return;
       }
-      openSheet(env.day);
+      if (REDUCE) { openSheet(env.day); return; }
+      openEnvelope(env);
     });
   });
 
@@ -1555,6 +1860,7 @@
 
     sheetLayer.classList.remove('is-show');
     document.body.classList.remove('is-locked-scroll');
+    resetEnvelopes();   /* 봉투를 원래대로 — 다시 눌러도 같은 열림 연출 */
     clearTimeout(sheetTimer);
     sheetTimer = setTimeout(function () {
       sheetLayer.hidden = true;
@@ -1699,6 +2005,45 @@
     var target = e.target.closest('[data-zoom]');
     if (target) openZoom(target);
   });
+
+  /* ────────────────────────────  제작 비하인드 (쿠키)  ──────────────────────────── */
+  var behindCard = $('#behindCard');
+  var behindToggle = $('#behindToggle');
+  var behindPanel = $('#behindPanel');
+  var behindBtnLabel = behindToggle ? behindToggle.querySelector('.bt-label') : null;
+  var behindOpen = false;
+  var behindTimer = 0;
+
+  /* 세 통이 모두 열린 뒤(12.15 00:00 KST 이후 · ?preview=1)에만 모습을 드러냅니다 */
+  function syncBehind() {
+    if (!behindCard || !behindCard.hidden) return;
+    var all = envelopes.length > 0 && envelopes.every(function (e) { return e.unlocked; });
+    if (all) behindCard.hidden = false;
+  }
+
+  function setBehind(open) {
+    if (!behindPanel || !behindToggle) return;
+    behindOpen = open;
+    behindToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (behindBtnLabel) {
+      behindBtnLabel.textContent = open ? '쿠키 · 제작 비하인드 접어두기' : '쿠키 · 제작 비하인드 열어보기';
+    }
+    clearTimeout(behindTimer);
+    if (open) {
+      behindPanel.hidden = false;
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { behindPanel.classList.add('is-open'); });
+      });
+    } else {
+      behindPanel.classList.remove('is-open');
+      behindTimer = setTimeout(function () { behindPanel.hidden = true; }, 540);
+    }
+  }
+
+  if (behindToggle) {
+    behindToggle.addEventListener('click', function () { setBehind(!behindOpen); });
+  }
+  syncBehind();
 
   /* ────────────────────────────  keyboard  ──────────────────────────── */
   document.addEventListener('keydown', function (e) {

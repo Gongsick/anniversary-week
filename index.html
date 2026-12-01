@@ -230,14 +230,74 @@
       linear-gradient(72deg, transparent 51%, rgba(40,4,4,.42) 52%, transparent 53.4%);
     border-radius:50%;
   }
-  .env.is-open .seal{transform:rotate(-9deg) scale(.94);filter:drop-shadow(0 2px 3px rgba(96,26,26,.22))}
-  .env.is-open .seal::after{opacity:1}
-  .env.is-open .env-inner{
+  /* ── 아직 안 열어본 새 편지: 온전한 왁스 봉인 + 금빛 테두리 + '새 편지' 배지 ── */
+  .env.is-open .seal{transform:rotate(0) scale(1);filter:drop-shadow(0 5px 7px rgba(96,26,26,.34))}
+  .env.is-open:not(.is-read) .seal::before{ /* 은은하게 숨 쉬는 금빛 테두리 */
+    content:'';position:absolute;inset:-7px;border-radius:50%;pointer-events:none;
+    border:1px solid rgba(216,182,120,.8);
+    box-shadow:0 0 0 3px rgba(235,217,180,.14), 0 0 11px rgba(232,196,128,.45);
+    animation:sealNew 3.4s var(--ease) infinite;
+  }
+  @keyframes sealNew{
+    0%,100%{opacity:.5;transform:scale(.96)}
+    50%{opacity:1;transform:scale(1.05)}
+  }
+  .env.is-open:not(.is-read) .env-inner{
     background:linear-gradient(157deg,#FFFDF7 0%,#FDF5E6 52%,#F8ECD8 100%);
-    box-shadow:0 16px 34px -22px rgba(90,66,34,.7), inset 0 1px 0 #FFFEF9, 0 0 0 1px rgba(216,182,120,.35);
-    border-color:rgba(180,139,76,.5);
+    box-shadow:0 16px 34px -22px rgba(90,66,34,.7), inset 0 1px 0 #FFFEF9, 0 0 0 1px rgba(216,182,120,.42);
+    border-color:rgba(196,155,88,.62);
   }
   .env.is-open .env-title{color:#33281E}
+
+  /* '새 편지' 배지 — 아직 안 열어본 편지에만 */
+  .env-new{
+    position:absolute;top:6px;right:12px;z-index:4;pointer-events:none;
+    display:inline-flex;align-items:center;gap:3px;
+    padding:2px 6px 1.5px;border-radius:999px;
+    border:1px solid rgba(180,139,76,.55);
+    background:linear-gradient(176deg,#FCF0D5,#EFD9A9);
+    box-shadow:0 2px 6px -2px rgba(124,92,40,.35), inset 0 1px 0 rgba(255,255,255,.85);
+    font-family:var(--kr);font-size:8.5px;line-height:1.35;letter-spacing:.04em;color:#7A5624;
+    opacity:0;transform:translateY(-3px);
+    transition:opacity .45s var(--ease),transform .45s var(--ease);
+  }
+  .env-new i{font-style:normal;font-size:8px;color:#C08A32;transform:translateY(-.5px)}
+  .env.is-open:not(.is-read) .env-new{opacity:1;transform:none}
+
+  /* ── 이미 열어본 편지: 뜯긴 봉인 대신 금빛 체크 · 차분한 종이 톤 · 점선 테두리 ── */
+  .env.is-read .seal{opacity:0;transform:rotate(-14deg) scale(.62)}
+  .read-mark{
+    position:absolute;right:17px;top:50%;width:60px;height:60px;margin-top:-30px;z-index:3;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    pointer-events:none;opacity:0;transform:scale(.9);
+    transition:opacity .5s var(--ease),transform .5s var(--ease);
+  }
+  .rm-ring{
+    display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;
+    border:1px dashed rgba(180,139,76,.8);
+    background:radial-gradient(circle at 32% 28%, rgba(255,255,255,.96), rgba(248,238,214,.78));
+    box-shadow:inset 0 0 0 3px rgba(255,255,255,.5);
+    font-family:var(--serif);font-size:17px;line-height:1;color:#B0803A;
+  }
+  .rm-cap{
+    font-family:var(--kr);font-size:8px;line-height:1.2;letter-spacing:.05em;color:#9A7C4C;
+    white-space:nowrap;
+  }
+  .env.is-read .read-mark{opacity:1;transform:none}
+  .env.is-read .env-inner{
+    background:linear-gradient(157deg,#FCFBF6 0%,#F5F1E7 55%,#EDE7DB 100%);
+    border:1px dashed rgba(180,139,76,.42);
+    box-shadow:0 10px 24px -22px rgba(90,66,34,.55), inset 0 1px 0 rgba(255,255,255,.7);
+  }
+  .env.is-read .env-flap path{stroke-dasharray:3 5;stroke-opacity:.28}
+  .env.is-read .env-date{color:#A98E62}
+  .env.is-read .env-tag{border-color:rgba(180,139,76,.24);background:rgba(255,255,255,.4);color:#8B7B62}
+  .env.is-read .env-title{color:#4A4137}
+  .env.is-read .env-meta{color:#8D8069}
+
+  @media (prefers-reduced-motion: reduce){
+    .env.is-open:not(.is-read) .seal::before{animation:none;opacity:.85}
+  }
 
   /* ── 열림 모션: 왁스 봉인 깨짐 · 플랩 열림 · 편지지 솟아오름 ── */
   .env-letter{
@@ -325,9 +385,9 @@
 
   .env.is-cracking .seal{animation:sealCrack .26s var(--ease) both}
   @keyframes sealCrack{
-    0%{transform:rotate(-9deg) scale(.94);filter:drop-shadow(0 5px 7px rgba(96,26,26,.32))}
-    52%{transform:rotate(-9deg) scale(1.07);filter:drop-shadow(0 0 15px rgba(232,196,128,.95)) drop-shadow(0 3px 5px rgba(96,26,26,.28))}
-    100%{transform:rotate(-9deg) scale(1.03);filter:drop-shadow(0 0 9px rgba(232,196,128,.85)) drop-shadow(0 3px 5px rgba(96,26,26,.28))}
+    0%{transform:rotate(0) scale(1);filter:drop-shadow(0 5px 7px rgba(96,26,26,.32))}
+    52%{transform:rotate(0) scale(1.07);filter:drop-shadow(0 0 15px rgba(232,196,128,.95)) drop-shadow(0 3px 5px rgba(96,26,26,.28))}
+    100%{transform:rotate(0) scale(1.03);filter:drop-shadow(0 0 9px rgba(232,196,128,.85)) drop-shadow(0 3px 5px rgba(96,26,26,.28))}
   }
   .env.is-opening .seal{opacity:0;transition:opacity .12s var(--ease)}
   .env.is-cracking .env-inner,
@@ -1511,6 +1571,17 @@
   /* 오늘 날짜 비교는 기기 시간대와 무관하게 KST(UTC+9) 기준 */
   var KST_MS = 9 * 60 * 60 * 1000;
 
+  /* 이미 열어본 편지 목록 (localStorage aw_read_v1) — 새로고침·재방문해도 유지됩니다 */
+  var READ_KEY = 'aw_read_v1';
+  var readDays = (function () {
+    try {
+      var arr = JSON.parse(localStorage.getItem(READ_KEY) || '[]');
+      if (!Array.isArray(arr)) return [];
+      return arr.filter(function (d) { return typeof d === 'string'; });
+    } catch (err) { return []; }
+  })();
+  function isRead(day) { return readDays.indexOf(day) !== -1; }
+
   var DAYS = {
     '1208': {
       id: '1208',
@@ -1666,6 +1737,20 @@
       fx.appendChild(sh);
     }
     btn.appendChild(fx);
+
+    /* 새 편지는 금빛 '새 편지' 배지를, 이미 열어본 편지는 뜯긴 봉인 대신 체크 표식을 */
+    var inner = $('.env-inner', btn);
+    var badge = document.createElement('span');
+    badge.className = 'env-new';
+    badge.setAttribute('aria-hidden', 'true');
+    badge.innerHTML = '<i>✦</i>새 편지';
+    inner.appendChild(badge);
+
+    var mark = document.createElement('span');
+    mark.className = 'read-mark';
+    mark.setAttribute('aria-hidden', 'true');
+    mark.innerHTML = '<span class="rm-ring">✓</span><span class="rm-cap">다시 보기</span>';
+    inner.appendChild(mark);
   }
 
   var envelopes = $$('.env').map(function (btn, idx) {
@@ -1685,6 +1770,28 @@
   function clearEnvTimers(env) {
     (env.timers || []).forEach(clearTimeout);
     env.timers = [];
+  }
+
+  var envByDay = {};
+  envelopes.forEach(function (env) { envByDay[env.day] = env; });
+
+  /* 봉투 아래 상태 문구 — 아직 안 열어본 편지 / 이미 열어본 편지 */
+  function envStatusText(env) {
+    if (isRead(env.day)) return '이미 열어본 편지 · 다시 보기';
+    return PREVIEW ? '미리보기로 열린 새 편지예요' : '봉인이 풀렸어요 · 탭해서 열어보기';
+  }
+
+  function applyRead(env) {
+    env.btn.classList.add('is-read');
+    env.btn.setAttribute('aria-label', DAYS[env.day].title + ' 손편지 다시 보기');
+    if (env.unlocked) env.meta.textContent = envStatusText(env);
+  }
+
+  function markRead(day) {
+    if (isRead(day)) return;
+    readDays.push(day);
+    try { localStorage.setItem(READ_KEY, JSON.stringify(readDays)); } catch (err) {}
+    if (envByDay[day]) applyRead(envByDay[day]);
   }
 
   /* 왁스 봉인이 금빛으로 갈라지고(150ms) → 두 조각과 파편이 튀며 봉투가 열리고
@@ -1721,11 +1828,10 @@
     env.unlocked = true;
     env.btn.classList.remove('is-locked');
     env.btn.classList.add('is-open');
+    if (isRead(env.day)) env.btn.classList.add('is-read');
     env.meta.classList.add('is-open-txt');
-    env.meta.textContent = PREVIEW
-      ? '미리보기로 열린 편지예요'
-      : '봉인이 풀렸어요 · 탭해서 편지 보기';
-    env.btn.setAttribute('aria-label', DAYS[env.day].title + ' 손편지 열기');
+    env.meta.textContent = envStatusText(env);
+    env.btn.setAttribute('aria-label', DAYS[env.day].title + (isRead(env.day) ? ' 손편지 다시 보기' : ' 손편지 열기'));
     if (!silent) {
       env.inner.classList.add('shake');
       setTimeout(function () { env.inner.classList.remove('shake'); }, 520);
@@ -1758,6 +1864,11 @@
         setTimeout(function () { env.inner.classList.remove('shake'); }, 520);
         var m = DAYS[env.day].month;
         showToast('12월 ' + m + '일 자정(00:00)에 열립니다 💌');
+        return;
+      }
+      if (isRead(env.day)) {
+        /* 이미 봉인을 한 번 깼으니 왁스 깨짐 모션 없이 편지 시트만 부드럽게 엽니다 */
+        openSheet(env.day);
         return;
       }
       if (REDUCE) { openSheet(env.day); return; }
@@ -1820,6 +1931,9 @@
     var d = DAYS[id];
     if (!d) return;
     lastFocus = document.activeElement;
+
+    /* 편지 시트가 열리는 순간 '열어본 편지'로 기록 */
+    markRead(id);
 
     sheetDate.textContent = d.dayText;
     sheetTitle.textContent = d.title;

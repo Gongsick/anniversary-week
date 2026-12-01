@@ -6,9 +6,10 @@
 
 | 파일 | 설명 |
 |---|---|
-| `index.html` | 본 페이지. `./ticket.png`를 상대 경로로 불러옵니다 (티켓 이미지와 함께 있어야 함) |
-| `index-single.html` | 티켓을 파일 안에 넣은 단일 파일(약 185KB). 카톡으로 파일만 보낼 때·링크로 공유할 때 사용 |
+| `index.html` | 본 페이지. `./ticket.png`와 `./bgm.mp3`를 상대 경로로 불러옵니다 (같은 폴더에 있어야 함) |
+| `index-single.html` | 티켓과 배경음악까지 파일 안에 넣은 단일 파일(약 4MB). 카톡으로 파일만 보낼 때 사용 |
 | `ticket.png` | 상단 보딩패스 티켓 (1080×720, 640KB) |
+| `bgm.mp3` | 배경음악 (176.8초 루프, 128kbps 스테레오, 2.8MB) — 아래 `배경음악` 참고 |
 
 ## 보는 방법
 
@@ -39,6 +40,20 @@
 - 사진은 세로/가로 모두 가능하며, 탭하면 확대(핀치·두 번 탭) 보기가 열립니다.
 - `photos/`, `videos/` 폴더를 이 폴더 안에 만들어 넣으면 됩니다.
 
+## 배경음악
+
+- 파일: `bgm.mp3` — **It Came Upon the Midnight Clear** (jazz piano, 미국 공군밴드 *Diplomats*,
+  「Do You Hear What I Hear?」 2002, 트랙 6). 작곡 Richard S. Willis(1850년 캐롤), 편곡 Frank Pappajohn.
+  · 연주: United States Air Force Band, Diplomats · 녹음: United States Air Force
+  · 라이선스: **퍼블릭 도메인(Public domain)** — 미국 정부 공무원의 직무 저작물이라 저작권이 없습니다.
+  · 원본: https://commons.wikimedia.org/wiki/File:It_Came_Upon_the_Midnight_Clear_-_Diplomats_-_United_States_Air_Force_Band.mp3
+  · 출처: https://www.music.af.mil/Multimedia/Music/Public-Domain-Music/
+- 편집: 원반 6분 중 90초~266.75초 구간을 잘라 2분 57초 루프로 만들었습니다(같은 대목이 반복되는 지점).
+  이어지는 부분끼리 1.2초 크로스페이드, 끝단 15ms 페이드, 피크 −1.5dBFS 정규화, MP3 128kbps 44.1kHz 스테레오.
+- 재생: 잠금 해제(네 자리 연도 입력) 터치 안에서 0→0.35 볼륨으로 페이드인합니다(모바일 자동재생 정책 대응).
+  우상단 🎵 버튼으로 언제든 켜고 끌 수 있고, 영상편지가 재생되면 자동으로 멈췄다가 끝나면 다시 켜집니다.
+- 음원을 바꾸려면 `bgm.mp3`만 갈아끼우면 됩니다(파일명 유지). 볼륨은 `index.html`의 `var VOL = 0.35`.
+
 ## 잠금(access gate) 구조
 
 - 본문(`main.page`)·티켓·편지 시트는 `<html data-gate="open">`이 되기 전까지 `display:none`입니다.
@@ -55,4 +70,4 @@
   - 12/8 · 12/11 · 12/15 모두 해당 날짜 00:00 KST
 - 잠긴 봉투를 누르면 흔들리며 "12월 X일 자정(00:00)에 열립니다 💌" 안내가 뜹니다.
 - 12/12 윤서 돌잔치는 편지 봉투 대신 상단 타임라인의 `1ST PARTY` 티켓 배지로 표시됩니다.
-- `index-single.html`은 `index.html`에서 티켓만 내장해 만든 사본입니다. 본문을 고치면 다시 만들어야 합니다.
+- `index-single.html`은 `index.html`에서 티켓과 배경음악만 내장해 만든 사본입니다. 본문을 고치면 다시 만들어야 합니다.

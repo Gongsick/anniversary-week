@@ -491,7 +491,7 @@
     -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
     transition:opacity .55s var(--ease), transform .55s var(--ease), filter .55s var(--ease);
   }
-  .lock.is-leaving{opacity:0;transform:scale(1.015);filter:blur(4px);pointer-events:none}
+  .lock.is-leaving{opacity:0;transform:scale(1.015);pointer-events:none}
   .lock-card{position:relative;width:100%;max-width:322px;margin:auto;text-align:center}
   .lock-seal{width:58px;height:58px;margin:0 auto 8px;opacity:.95;filter:drop-shadow(0 6px 10px rgba(96,26,26,.26))}
   .lock-seal svg{display:block;width:100%;height:100%;overflow:visible}
@@ -531,13 +531,31 @@
     84%{transform:translateX(-2px)}
   }
   .lock-msg{
-    margin:13px 0 0;min-height:19px;font-size:12px;line-height:1.6;
-    color:var(--wax);opacity:0;transition:opacity .3s var(--ease);
+    margin:14px 0 0;padding:8px 11px;min-height:36px;box-sizing:border-box;
+    border:1px solid transparent;border-radius:12px;
+    font-size:12px;line-height:1.6;letter-spacing:-.005em;
+    color:#8A4438;background:transparent;
+    opacity:0;transform:translateY(-2px);
+    transition:opacity .32s var(--ease), transform .32s var(--ease),
+               background .32s var(--ease), border-color .32s var(--ease), box-shadow .32s var(--ease);
   }
-  .lock-msg.is-show{opacity:1}
-  .lock-msg.is-nudge{color:var(--ink-faint)}
+  .lock-msg.is-show{
+    opacity:1;transform:none;
+    background:linear-gradient(180deg, rgba(255,252,245,.92), rgba(252,245,232,.84));
+    border-color:rgba(196,148,96,.34);
+    box-shadow:0 12px 26px -22px rgba(120,86,44,.9), inset 0 1px 0 rgba(255,255,255,.8);
+  }
+  .lock-msg.is-show.is-bump{animation:msgPop .42s var(--ease)}
+  @keyframes msgPop{
+    0%{transform:scale(.982)}
+    55%{transform:scale(1.014)}
+    100%{transform:scale(1)}
+  }
+  .lock-msg.is-nudge{
+    color:var(--ink-faint);background:transparent;border-color:transparent;box-shadow:none;
+  }
   .lock-btn{
-    display:block;width:100%;max-width:186px;margin:20px auto 0;padding:13px 10px;
+    display:block;width:100%;max-width:186px;margin:14px auto 0;padding:13px 10px;
     border:1px solid rgba(180,139,76,.55);border-radius:999px;
     background:linear-gradient(178deg, rgba(255,253,247,.92), rgba(246,232,206,.76));
     color:#5A462E;font-family:var(--kr);font-size:13.5px;letter-spacing:.16em;
@@ -552,6 +570,64 @@
   .lock-foot b{color:var(--wax);font-weight:400}
   .lock-pv{margin:10px 0 0;font-size:9.5px;line-height:1.65;color:var(--ink-faint);opacity:.85}
   .lock-pv[hidden]{display:none}
+
+  /* ─────────────  unlock celebration (봉인 해제 연출)  ───────────── */
+  html[data-gate="open"] .page.is-rising{animation:pageRise 1.05s cubic-bezier(.22,.61,.36,1) both}
+  @keyframes pageRise{
+    0%{opacity:0;transform:translateY(18px)}
+    55%{opacity:1}
+    100%{opacity:1;transform:none}
+  }
+
+  .lock.is-ok .lock-seal{animation:sealBurst .92s var(--ease) both}
+  @keyframes sealBurst{
+    0%{transform:scale(1);opacity:.95}
+    32%{transform:scale(1.18);opacity:1;filter:drop-shadow(0 0 18px rgba(226,186,116,.9))}
+    100%{transform:scale(1.62);opacity:0;filter:drop-shadow(0 0 26px rgba(226,186,116,0))}
+  }
+  .lock.is-ok .lock-card{animation:cardLift .86s var(--ease) both}
+  @keyframes cardLift{
+    0%{opacity:1;transform:translateY(0);filter:blur(0)}
+    38%{opacity:1;transform:translateY(-4px)}
+    100%{opacity:0;transform:translateY(-14px);filter:blur(2.5px)}
+  }
+
+  .unlock-fx{position:fixed;inset:0;z-index:85;pointer-events:none;overflow:hidden}
+  .unlock-fx[hidden]{display:none}
+  .unlock-fx canvas{display:block;position:absolute;inset:0}
+  .unlock-flare{
+    position:absolute;left:50%;top:48%;width:52vmin;height:52vmin;margin:-26vmin 0 0 -26vmin;
+    border-radius:50%;opacity:0;
+    background:radial-gradient(circle,
+      rgba(255,249,232,.80) 0%, rgba(240,209,155,.42) 34%, rgba(226,186,116,0) 72%);
+  }
+  .unlock-flare.is-in{animation:flareIn .98s var(--ease) both}
+  @keyframes flareIn{
+    0%{opacity:0;transform:scale(.34)}
+    26%{opacity:.95}
+    100%{opacity:0;transform:scale(1.2)}
+  }
+  .unlock-greet{
+    position:absolute;left:50%;top:50%;width:min(86vw,320px);margin:0;box-sizing:border-box;
+    padding:17px 20px 15px;border-radius:16px;text-align:center;
+    transform:translate(-50%,-42%);opacity:0;
+    background:linear-gradient(178deg, rgba(255,253,247,.995), rgba(250,239,218,.985));
+    border:1px solid rgba(196,148,96,.44);
+    box-shadow:0 24px 54px -28px rgba(96,66,30,.62), inset 0 1px 0 rgba(255,255,255,.92);
+    font-family:var(--kr);font-size:clamp(14.5px,4.3vw,17px);line-height:1.65;
+    letter-spacing:.01em;color:#4F391D;
+  }
+  .unlock-greet b{
+    display:block;margin-top:4px;font-family:var(--serif);font-weight:400;
+    font-size:10px;letter-spacing:.3em;color:rgba(150,116,66,.8);text-transform:uppercase;
+  }
+  .unlock-greet.is-in{animation:greetIn 1.12s var(--ease) both}
+  @keyframes greetIn{
+    0%{opacity:0;transform:translate(-50%,-34%) scale(.955)}
+    14%{opacity:1}
+    70%{opacity:1;transform:translate(-50%,-51%) scale(1)}
+    100%{opacity:0;transform:translate(-50%,-56%) scale(1.012)}
+  }
 </style>
 </head>
 <body>
@@ -614,6 +690,12 @@
     <p class="lock-pv" id="lockPv" hidden>미리보기 모드 · 숫자를 넣으면 실제 화면과 똑같이 열려요</p>
   </form>
 </section>
+
+<!-- 봉인 해제 연출 · 잠금이 걷힐 때 잠깐 피어오르는 골드/크림 스파클 -->
+<div class="unlock-fx" id="unlockFx" aria-hidden="true" hidden>
+  <div class="unlock-flare" id="unlockFlare"></div>
+  <p class="unlock-greet" id="unlockGreet">Welcome, 우리 가족 기념일 위크 💌<b>sealed with love</b></p>
+</div>
 
 <div class="pv-banner" role="status">미리보기 모드 <span>모든 봉투가 열린 상태예요</span></div>
 
@@ -876,21 +958,47 @@
   var busy = false;
   var shakeTimer = 0;
   var busyTimer = 0;
+  var wrongCount = 0;
+  var lastTried = null;
+
+  var reduceMotion = false;
+  try {
+    reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  } catch (err) {}
+
+  /* 틀린 횟수에 따라 바꿔 주는 안내 — 정답 숫자는 힌트에 그대로 쓰지 않습니다 */
+  var WRONG_MSG = [
+    '땡! 설마 우리가 처음 손잡은 해를 까먹은 건 아니지...? 🥺',
+    '에이~ 진짜 기억 안 나? 202X년 겨울이잖아! (네 자리 숫자 힌트 ✨)',
+    '혹시 침입자세요?! 영주 맞으면 다시 한 번만 떠올려 봐 👀'
+  ];
 
   function clearError() {
     clearTimeout(shakeTimer);
     lock.classList.remove('is-error');
     msg.classList.remove('is-show');
     msg.classList.remove('is-nudge');
+    msg.classList.remove('is-bump');
     msg.textContent = '';
+    msg.removeAttribute('data-try');
     input.removeAttribute('aria-invalid');
   }
 
   function showError() {
+    wrongCount += 1;
+    var judged = lastTried;
+    var text = WRONG_MSG[Math.min(wrongCount, WRONG_MSG.length) - 1];
+
     input.setAttribute('aria-invalid', 'true');
     msg.classList.remove('is-nudge');
-    msg.textContent = '힌트: 우리가 처음 만난 해 💛';
+    msg.textContent = text;
+    msg.setAttribute('data-try', String(wrongCount));
     msg.classList.add('is-show');
+
+    /* 메시지가 살짝 톡 튀어나오도록 */
+    msg.classList.remove('is-bump');
+    void msg.offsetWidth;
+    msg.classList.add('is-bump');
 
     /* 흔들림 애니메이션 재시작 */
     lock.classList.remove('is-error');
@@ -900,8 +1008,160 @@
     clearTimeout(shakeTimer);
     shakeTimer = setTimeout(function () {
       lock.classList.remove('is-error');
-      if (document.activeElement === input) input.select();
+      if (document.activeElement === input && digitsIn() === judged) input.select();
     }, 520);
+  }
+
+  /* ──────────────────  봉인 해제 연출  ──────────────────
+     골드/크림 스파클 + 작은 하트를 경량 Canvas로 피워 올립니다.
+     스프라이트를 한 번만 그려 두고 drawImage로만 그리기 때문에 모바일에서도 가볍습니다. */
+  var fxLayer = document.getElementById('unlockFx');
+  var fxFlare = document.getElementById('unlockFlare');
+  var fxGreet = document.getElementById('unlockGreet');
+  var fxCanvas = null;
+  var fxRaf = 0;
+  var fxTimer = 0;
+
+  function starSprite(k) {
+    var s = 64, cv = document.createElement('canvas');
+    cv.width = cv.height = Math.round(s * k);
+    var g = cv.getContext('2d');
+    g.scale(k, k);
+    var c = s / 2;
+    var grd = g.createRadialGradient(c, c, 0, c, c, c);
+    grd.addColorStop(0, 'rgba(255,251,233,.94)');
+    grd.addColorStop(.34, 'rgba(240,206,143,.52)');
+    grd.addColorStop(1, 'rgba(226,186,116,0)');
+    g.fillStyle = grd;
+    g.beginPath(); g.arc(c, c, c, 0, Math.PI * 2); g.fill();
+    g.fillStyle = 'rgba(255,253,243,.96)';
+    g.beginPath();
+    g.moveTo(c, 8);
+    g.quadraticCurveTo(c + 3, c - 3, s - 8, c);
+    g.quadraticCurveTo(c + 3, c + 3, c, s - 8);
+    g.quadraticCurveTo(c - 3, c + 3, 8, c);
+    g.quadraticCurveTo(c - 3, c - 3, c, 8);
+    g.fill();
+    return cv;
+  }
+
+  function heartSprite(k) {
+    var s = 48, cv = document.createElement('canvas');
+    cv.width = cv.height = Math.round(s * k);
+    var g = cv.getContext('2d');
+    g.scale(k, k);
+    var grd = g.createLinearGradient(0, 2, 0, s);
+    grd.addColorStop(0, 'rgba(255,241,229,.97)');
+    grd.addColorStop(1, 'rgba(210,143,125,.9)');
+    g.fillStyle = grd;
+    g.beginPath();
+    g.moveTo(s / 2, s * .88);
+    g.bezierCurveTo(s * .06, s * .58, s * .12, s * .16, s * .34, s * .16);
+    g.bezierCurveTo(s * .44, s * .16, s * .5, s * .24, s / 2, s * .31);
+    g.bezierCurveTo(s * .5, s * .24, s * .56, s * .16, s * .66, s * .16);
+    g.bezierCurveTo(s * .88, s * .16, s * .94, s * .58, s / 2, s * .88);
+    g.closePath();
+    g.fill();
+    return cv;
+  }
+
+  function fxCleanup() {
+    if (fxRaf) { cancelAnimationFrame(fxRaf); fxRaf = 0; }
+    clearTimeout(fxTimer);
+    if (fxCanvas && fxCanvas.parentNode) fxCanvas.parentNode.removeChild(fxCanvas);
+    fxCanvas = null;
+    if (fxLayer) fxLayer.hidden = true;
+    if (fxGreet) fxGreet.classList.remove('is-in');
+    if (fxFlare) fxFlare.classList.remove('is-in');
+  }
+
+  function playUnlockFx() {
+    if (reduceMotion || !fxLayer) return;
+    fxCleanup();
+    fxLayer.hidden = false;
+
+    if (fxFlare) { fxFlare.classList.add('is-in'); }
+    if (fxGreet) { fxGreet.classList.add('is-in'); }
+
+    var cv = document.createElement('canvas');
+    fxLayer.appendChild(cv);
+    fxCanvas = cv;
+
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var W = window.innerWidth, H = window.innerHeight;
+    cv.width = Math.round(W * dpr);
+    cv.height = Math.round(H * dpr);
+    cv.style.width = W + 'px';
+    cv.style.height = H + 'px';
+    var ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    if (!playUnlockFx.spr) playUnlockFx.spr = { star: starSprite(dpr), heart: heartSprite(dpr) };
+    var SPR = playUnlockFx.spr;
+
+    var cx = W / 2, cy = H * .48;
+    var spread = Math.min(W, 440) * .46;
+    var parts = [];
+    var i, p;
+
+    for (i = 0; i < 46; i++) {
+      var heart = Math.random() < .3;
+      var ang = Math.random() * Math.PI * 2;
+      var rad = Math.pow(Math.random(), .72) * spread;
+      parts.push({
+        heart: heart,
+        delay: Math.random() * 320,
+        x0: cx + Math.cos(ang) * rad,
+        y0: cy + Math.sin(ang) * rad * .74,
+        vx: Math.cos(ang) * (9 + Math.random() * 26),
+        vy: -(26 + Math.random() * 76),
+        size: heart ? (9 + Math.random() * 10) : (7 + Math.random() * 13),
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - .5) * 1.7,
+        sway: Math.random() * Math.PI * 2,
+        alpha: heart ? .88 : .96,
+        life: 560 + Math.random() * 400
+      });
+    }
+
+    var start = 0, last = 0;
+
+    function frame(t) {
+      if (!start) { start = t; last = t; }
+      var el = t - start;
+      var dt = Math.min((t - last) / 1000, .05);
+      last = t;
+      ctx.clearRect(0, 0, W, H);
+
+      for (var j = 0; j < parts.length; j++) {
+        p = parts[j];
+        var age = el - p.delay;
+        if (age < 0 || age > p.life) continue;
+        var k = age / p.life;
+        var tt = age / 1000;
+        var x = p.x0 + p.vx * tt + Math.sin(p.sway + tt * 2.2) * 7 * k;
+        var y = p.y0 + p.vy * tt + 52 * tt * tt;
+        var a = 1;
+        if (age < 110) a = age / 110;
+        var fadeFrom = p.life * .56;
+        if (age > fadeFrom) a *= 1 - (age - fadeFrom) / (p.life - fadeFrom);
+        if (a <= 0) continue;
+        var sz = p.size * (.86 + .14 * Math.sin(tt * 6 + p.sway));
+        ctx.globalAlpha = Math.min(1, a) * p.alpha;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(p.rot + p.vrot * tt);
+        ctx.drawImage(p.heart ? SPR.heart : SPR.star, -sz / 2, -sz / 2, sz, sz);
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+
+      if (el > 1280) { fxRaf = 0; return; }
+      fxRaf = requestAnimationFrame(frame);
+    }
+
+    fxRaf = requestAnimationFrame(frame);
+    fxTimer = setTimeout(fxCleanup, 1340);   /* 혹시 프레임이 멈춰도 확실히 정리 */
   }
 
   function unlock() {
@@ -912,22 +1172,34 @@
     try { if (window.__bgmStart) window.__bgmStart(); } catch (err) {}
 
     input.blur();
+    clearTimeout(shakeTimer);
     msg.classList.remove('is-show');
+    msg.classList.remove('is-bump');
+    msg.textContent = '';
     lock.classList.add('is-ok');
 
     /* 본문을 먼저 드러내고, 잠금 화면은 그 위에서 부드럽게 사라집니다 */
     root.setAttribute('data-gate', OPEN);
+
+    var main = document.querySelector('main.page');
+    if (main && !reduceMotion) main.classList.add('is-rising');
+
+    playUnlockFx();
+
     lock.classList.add('is-leaving');
 
     setTimeout(function () {
       lock.hidden = true;
       lock.classList.remove('is-leaving');
-      var main = document.querySelector('main.page');
       if (main) {
         main.setAttribute('tabindex', '-1');
         try { main.focus({ preventScroll: true }); } catch (err) {}
       }
-    }, 640);
+    }, reduceMotion ? 240 : 920);
+
+    if (main && !reduceMotion) {
+      setTimeout(function () { main.classList.remove('is-rising'); }, 1180);
+    }
   }
 
   /* 열기 버튼·엔터를 눌렀는데 자릿수가 모자랄 때의 조용한 안내 */
@@ -959,11 +1231,13 @@
     /* 오답이면 흔들림 한 번만 — 그 사이 다시 넣은 값은 흔들림이 끝난 뒤에 판정합니다 */
     if (busy) return;
     busy = true;
+    lastTried = v;
     showError();
     clearTimeout(busyTimer);
     busyTimer = setTimeout(function () {
       busy = false;
-      if (digitsIn().length === 4) submit();
+      var cur = digitsIn();
+      if (cur.length === 4 && cur !== lastTried) submit();
     }, 520);
   }
 
@@ -975,7 +1249,7 @@
   input.addEventListener('input', function () {
     var digits = (input.value || '').replace(/[^0-9]/g, '').slice(0, 4);
     if (input.value !== digits) input.value = digits;
-    if (msg.textContent) clearError();
+    if (digits.length < 4) { lastTried = null; if (msg.classList.contains('is-nudge')) clearError(); }
     if (digits.length === 4) submit();
   });
 
@@ -988,6 +1262,21 @@
     if (lock.hidden) return;
     try { input.focus({ preventScroll: true }); } catch (err) { input.focus(); }
   }, 260);
+
+  /* 진단용: 잠금 화면 상태 (테스트·문제 확인용) */
+  window.__gateDebug = function () {
+    var main = document.querySelector('main.page');
+    return {
+      wrong: wrongCount,
+      open: root.getAttribute('data-gate') === OPEN,
+      lockHidden: lock.hidden,
+      fxOn: !!(fxLayer && !fxLayer.hidden),
+      fxCanvas: !!fxCanvas,
+      rising: !!(main && main.classList.contains('is-rising')),
+      greetOn: !!(fxGreet && fxGreet.classList.contains('is-in')),
+      reduced: reduceMotion
+    };
+  };
 
 })();
 </script>

@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script>
+  /* 인증 전에는 본문을 그리지 않습니다 — 새로고침 시 화면 깜빡임 방지 */
+  try { if (sessionStorage.getItem('faw.gate.v1') === 'open') document.documentElement.setAttribute('data-gate', 'open'); } catch (e) {}
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FBF5E9">
+<meta name="description" content="2026 가족 기념일 위크 · 세 통의 손편지 타임캡슐">
+<title>2026 Family Anniversary Week · 우리 가족 기념일 위크</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&amp;family=Gowun+Batang:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+  /* ─────────────  tokens  ───────────── */
+  :root{
+    --cream:#FBF5E9;
+    --cream-deep:#F3E6CF;
+    --paper:#FFFCF5;
+    --ink:#41352A;
+    --ink-soft:#7B6A55;
+    --ink-faint:#A08F79;
+    --gold:#B48B4C;
+    --gold-2:#D8B678;
+    --gold-3:#EBD9B4;
+    --gold-line:rgba(180,139,76,.34);
+    --gold-line-soft:rgba(180,139,76,.18);
+    --wax:#A4403D;
+    --serif:'Cormorant Garamond','Gowun Batang','Nanum Myeongjo',serif;
+    --kr:'Gowun Batang','Nanum Myeongjo','Apple SD Gothic Neo','Malgun Gothic',serif;
+    --ease:cubic-bezier(.22,.9,.2,1);
+  }
+
+  *,*::before,*::after{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100dvh;
+    color:var(--ink);
+    font-family:var(--kr);
+    font-size:16px;
+    line-height:1.6;
+    background:
+      radial-gradient(130% 55% at 50% -6%, #FFFDF8 0%, rgba(255,253,248,0) 60%),
+      radial-gradient(85% 45% at 4% 102%, rgba(216,182,120,.30), rgba(216,182,120,0) 62%),
+      radial-gradient(60% 34% at 98% 18%, rgba(255,255,255,.75), rgba(255,255,255,0) 65%),
+      var(--cream);
+    background-attachment:fixed;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    overflow-x:hidden;
+  }
+  body.is-locked-scroll{overflow:hidden}
+
+  /* paper grain */
+  .grain{
+    position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.045'/%3E%3C/svg%3E");
+  }
+  #snow{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+  .page{
+    position:relative;z-index:1;
+    max-width:480px;margin:0 auto;
+    padding:34px 20px calc(46px + env(safe-area-inset-bottom));
+  }
+
+  /* ─────────────  preview banner  ───────────── */
+  .pv-banner{
+    position:fixed;top:0;left:0;right:0;z-index:40;
+    display:none;justify-content:center;
+    padding:calc(6px + env(safe-area-inset-top)) 12px 6px;
+    background:linear-gradient(180deg,rgba(65,53,42,.94),rgba(65,53,42,.82));
+    color:#F7EBD4;font-family:var(--serif);font-size:11.5px;letter-spacing:.16em;
+    text-transform:uppercase;text-align:center;
+    backdrop-filter:blur(6px);
+  }
+  .pv-banner span{opacity:.72;font-family:var(--kr);letter-spacing:.02em;text-transform:none;font-size:11px;margin-left:8px}
+  body.is-preview .pv-banner{display:flex}
+  body.is-preview .page{padding-top:64px}
+
+  /* ─────────────  hero  ───────────── */
+  .hero{position:relative;text-align:center;padding-top:6px}
+  .hero::before{
+    content:'';position:absolute;inset:-40px -20px 40px;z-index:-1;pointer-events:none;
+    background:radial-gradient(60% 50% at 50% 20%, rgba(216,182,120,.28), rgba(216,182,120,0) 70%);
+  }
+  .kicker{
+    font-family:var(--serif);font-size:10.5px;letter-spacing:.34em;text-transform:uppercase;
+    color:var(--gold);margin:0 0 12px;
+  }
+  h1{
+    font-family:var(--serif);font-weight:400;text-transform:uppercase;
+    font-size:clamp(26px,7.9vw,36px);line-height:1.08;letter-spacing:.055em;
+    margin:0;color:#3A2E23;
+  }
+  h1 .row{display:block}
+  h1 em{font-style:italic;letter-spacing:.02em}
+  .hero-sub{
+    margin:14px 0 0;font-size:12.5px;color:var(--ink-soft);letter-spacing:.01em;line-height:1.75;
+  }
+  .hero-sub b{font-weight:400;color:#5A4936}
+  .rule{display:flex;align-items:center;justify-content:center;gap:9px;margin:18px auto 0;max-width:220px}
+  .rule::before,.rule::after{content:'';height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--gold-line),transparent)}
+  .rule i{color:var(--gold-2);font-size:7px;font-style:normal;transform:translateY(-.5px)}
+
+  /* ticket */
+  .ticket{
+    margin:22px -2px 0;padding:0;position:relative;
+    border-radius:13px;overflow:hidden;
+    transform:rotate(-1.3deg);
+    box-shadow:0 22px 40px -22px rgba(90,66,34,.62), 0 2px 6px -2px rgba(90,66,34,.22);
+    background:var(--gold-3);
+  }
+  .ticket img{display:block;width:100%;height:auto}
+  .ticket::after{
+    content:'';position:absolute;inset:0;border-radius:13px;pointer-events:none;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.5), inset 0 -30px 40px -34px rgba(90,66,34,.5);
+  }
+
+  /* mini timeline */
+  .timeline{list-style:none;margin:26px 0 0;padding:0;
+    display:grid;grid-template-columns:repeat(4,1fr);gap:2px;position:relative}
+  .timeline::before{
+    content:'';position:absolute;top:24px;left:9%;right:9%;height:1px;
+    background:linear-gradient(90deg,transparent,var(--gold-line) 10%,var(--gold-line) 90%,transparent);
+  }
+  .tl{position:relative;text-align:center;padding:14px 2px 0}
+  .tl-dot{
+    position:relative;z-index:1;width:8px;height:8px;margin:6px auto 11px;border-radius:50%;
+    background:var(--cream);border:1px solid var(--gold);
+    box-shadow:0 0 0 4px rgba(251,245,233,.95);
+    transition:background .4s,box-shadow .4s;
+  }
+  .tl.is-past .tl-dot{background:var(--gold-2);box-shadow:0 0 0 4px rgba(251,245,233,.95),0 0 9px rgba(216,182,120,.85)}
+  .tl.is-today .tl-dot::after{
+    content:'';position:absolute;inset:-6px;border-radius:50%;border:1px solid var(--gold-2);
+    animation:pulse 2.4s var(--ease) infinite;
+  }
+  @keyframes pulse{0%{transform:scale(.75);opacity:.9}70%{transform:scale(1.5);opacity:0}100%{opacity:0}}
+  .tl-date{display:block;font-family:var(--serif);font-size:16px;letter-spacing:.05em;color:#3F3328;line-height:1.1}
+  .tl-date em{font-style:normal;font-size:9.5px;letter-spacing:.12em;color:var(--ink-faint);margin-left:3px;vertical-align:1px}
+  .tl-label{display:block;font-size:10.5px;color:var(--ink-soft);margin-top:5px;line-height:1.35;letter-spacing:-.01em}
+  .tl-ticket{
+    display:inline-block;margin-top:5px;padding:2px 6px 1px;border-radius:3px;
+    border:1px solid var(--gold-line);color:var(--gold);
+    font-family:var(--serif);font-size:8.5px;letter-spacing:.14em;
+  }
+
+  /* ─────────────  letters section  ───────────── */
+  .letters{margin-top:46px}
+  .sec-head{text-align:center;margin:0 0 22px}
+  .sec-title{
+    margin:0;font-family:var(--kr);font-weight:400;font-size:15.5px;letter-spacing:.16em;color:#433628;
+  }
+  .sec-sub{margin:7px 0 0;font-size:11.5px;color:var(--ink-faint);letter-spacing:.02em}
+
+  .envelopes{list-style:none;margin:0;padding:0;display:grid;gap:15px}
+
+  .env{
+    display:block;width:100%;padding:0;border:0;background:none;font:inherit;color:inherit;
+    text-align:left;cursor:pointer;border-radius:18px;
+    -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  }
+  .env:focus-visible{outline:2px solid var(--gold-2);outline-offset:3px}
+  .env-inner{
+    position:relative;display:block;overflow:hidden;border-radius:18px;
+    padding:19px 20px 17px;
+    background:linear-gradient(157deg,#FFFDF6 0%,#FBF1DE 52%,#F5E7CD 100%);
+    border:1px solid var(--gold-line);
+    box-shadow:0 14px 30px -22px rgba(90,66,34,.62), inset 0 1px 0 #FFFEF9;
+    transition:transform .4s var(--ease), box-shadow .4s var(--ease), border-color .4s;
+  }
+  .env:active .env-inner{transform:scale(.985)}
+  .env-inner::after{ /* fold shading */
+    content:'';position:absolute;left:0;right:0;bottom:0;height:46%;pointer-events:none;
+    background:linear-gradient(180deg,rgba(255,255,255,0),rgba(216,182,120,.10));
+  }
+  .env-flap{position:absolute;left:0;right:0;bottom:0;width:100%;height:64%;pointer-events:none;opacity:.55}
+  .env-flap path{fill:none;stroke:var(--gold);stroke-width:.7;vector-effect:non-scaling-stroke;stroke-opacity:.45}
+
+  .env-head{display:flex;align-items:center;gap:8px;padding-right:76px;position:relative;z-index:2}
+  .env-date{
+    font-family:var(--serif);font-size:15px;letter-spacing:.12em;color:var(--gold);
+  }
+  .env-date em{font-style:normal;font-size:9.5px;letter-spacing:.16em;color:var(--ink-faint)}
+  .env-tag{
+    padding:2.5px 8px 1.5px;border-radius:20px;border:1px solid var(--gold-line);
+    background:rgba(255,255,255,.55);
+    font-size:9.5px;letter-spacing:.05em;color:#8A6B3E;white-space:nowrap;
+  }
+  .env-title{
+    display:block;position:relative;z-index:2;margin:8px 0 0;padding-right:76px;
+    font-size:17.5px;line-height:1.4;letter-spacing:.005em;color:#3B2F24;
+  }
+  .env-meta{
+    display:block;position:relative;z-index:2;margin:9px 0 0;padding-right:76px;
+    font-family:var(--serif);font-size:13px;letter-spacing:.045em;color:#8B7350;
+    font-variant-numeric:tabular-nums;
+  }
+  .env-meta.is-open-txt{color:#8A6B3E}
+  .env-meta .dot{opacity:.45;margin:0 2px}
+
+  /* wax seal */
+  .seal{
+    position:absolute;right:17px;top:50%;width:60px;height:60px;margin-top:-30px;z-index:3;
+    filter:drop-shadow(0 5px 7px rgba(96,26,26,.32));
+    transition:transform .55s var(--ease), opacity .5s var(--ease), filter .5s;
+  }
+  .seal svg{display:block;width:100%;height:100%;overflow:visible}
+  .seal text{
+    font-family:'Cormorant Garamond',serif;font-size:27px;font-style:italic;font-weight:500;
+    fill:#F9E9DE;letter-spacing:1px;
+  }
+  .seal::after{ /* crack */
+    content:'';position:absolute;inset:6%;opacity:0;transition:opacity .6s .1s;
+    background:
+      linear-gradient(108deg, transparent 47.4%, rgba(255,240,232,.62) 48%, transparent 49.2%),
+      linear-gradient(72deg, transparent 51%, rgba(40,4,4,.42) 52%, transparent 53.4%);
+    border-radius:50%;
+  }
+  .env.is-open .seal{transform:rotate(-9deg) scale(.94);filter:drop-shadow(0 2px 3px rgba(96,26,26,.22))}
+  .env.is-open .seal::after{opacity:1}
+  .env.is-open .env-inner{
+    background:linear-gradient(157deg,#FFFDF7 0%,#FDF5E6 52%,#F8ECD8 100%);
+    box-shadow:0 16px 34px -22px rgba(90,66,34,.7), inset 0 1px 0 #FFFEF9, 0 0 0 1px rgba(216,182,120,.35);
+    border-color:rgba(180,139,76,.5);
+  }
+  .env.is-open .env-title{color:#33281E}
+
+  /* shake */
+  .env-inner.shake{animation:shake .5s cubic-bezier(.36,.07,.19,.97)}
+  @keyframes shake{
+    0%{transform:translateX(0) rotate(0)}
+    14%{transform:translateX(-4px) rotate(-.5deg)}
+    30%{transform:translateX(4px) rotate(.5deg)}
+    46%{transform:translateX(-3px) rotate(-.35deg)}
+    62%{transform:translateX(3px) rotate(.3deg)}
+    80%{transform:translateX(-1.5px) rotate(-.15deg)}
+    100%{transform:translateX(0) rotate(0)}
+  }
+
+  /* ─────────────  footer  ───────────── */
+  .foot{margin:46px 0 0;text-align:center}
+  .foot-line{display:flex;align-items:center;justify-content:center;gap:10px;max-width:200px;margin:0 auto}
+  .foot-line::before,.foot-line::after{content:'';height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--gold-line-soft),transparent)}
+  .foot-line i{color:var(--gold-2);font-size:7px;font-style:normal}
+  .foot-names{
+    margin:14px 0 0;font-family:var(--serif);font-size:15px;letter-spacing:.16em;color:#5A4936;
+  }
+  .foot-names b{font-weight:400;color:var(--wax);font-size:12px;vertical-align:1px}
+  .foot-motto{
+    margin:8px 0 0;font-family:var(--serif);font-size:9.5px;letter-spacing:.34em;color:var(--gold);
+    text-transform:uppercase;
+  }
+  .foot-note{margin:16px 0 0;font-size:10.5px;color:var(--ink-faint);letter-spacing:.02em;line-height:1.8}
+
+  /* ─────────────  toast  ───────────── */
+  .toast{
+    position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));z-index:70;
+    transform:translate(-50%,16px);opacity:0;pointer-events:none;
+    max-width:min(360px,calc(100vw - 40px));
+    padding:12px 18px;border-radius:14px;
+    background:rgba(58,46,35,.96);
+    color:#FBF1DE;font-size:12.5px;line-height:1.5;text-align:center;letter-spacing:.01em;
+    box-shadow:0 14px 34px -14px rgba(40,28,16,.7);
+    transition:opacity .28s var(--ease), transform .28s var(--ease);
+    border:1px solid rgba(216,182,120,.34);
+  }
+  .toast.is-show{opacity:1;transform:translate(-50%,0)}
+
+  /* ─────────────  letter sheet  ───────────── */
+  .sheet-layer{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
+  .sheet-layer[hidden]{display:none}
+  .sheet-backdrop{
+    position:absolute;inset:0;background:rgba(48,35,23,.44);
+    -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+    opacity:0;transition:opacity .34s var(--ease);
+  }
+  .sheet{
+    position:relative;display:flex;flex-direction:column;width:100%;max-width:480px;
+    max-height:90vh;max-height:90dvh;overflow:hidden;
+    background:
+      linear-gradient(180deg,#FFFDF7 0%,#FBF3E4 62%,#F7EDD9 100%);
+    border-radius:26px 26px 0 0;
+    padding:0;
+    box-shadow:0 -24px 60px -22px rgba(60,42,24,.55), inset 0 1px 0 #fff;
+    transform:translateY(104%);
+    transition:transform .42s var(--ease);
+  }
+  .sheet-scroll{
+    flex:1 1 auto;min-height:0;
+    overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+    padding:0 22px calc(30px + env(safe-area-inset-bottom));
+  }
+  .sheet-layer.is-show .sheet{transform:translateY(0)}
+  .sheet-layer.is-show .sheet-backdrop{opacity:1}
+  .grip{flex:none;width:44px;height:4px;border-radius:99px;background:var(--gold-line);margin:10px auto 6px}
+  .sheet-close{
+    position:absolute;top:14px;right:16px;z-index:3;
+    width:34px;height:34px;border-radius:50%;border:1px solid var(--gold-line);
+    background:rgba(255,253,247,.92);color:#8A6B3E;font-size:14px;line-height:1;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .sheet-close:active{background:var(--cream-deep)}
+  .sheet-date{
+    margin:6px 0 0;font-family:var(--serif);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);
+  }
+  .sheet-title{margin:9px 0 0;font-size:22px;line-height:1.35;font-weight:400;letter-spacing:.005em;color:#352A20}
+  .sheet-sub{margin:6px 0 0;font-size:12.5px;color:var(--ink-soft)}
+  .sheet-note{
+    margin:16px 0 0;padding-left:14px;border-left:2px solid var(--gold-3);
+    font-size:12.5px;line-height:1.85;color:#6B5945;letter-spacing:.01em;
+  }
+
+  .letter-paper{
+    position:relative;margin:20px 0 0;padding:20px 16px 18px;border-radius:15px;
+    background:
+      repeating-linear-gradient(180deg,rgba(180,139,76,.085) 0 1px,transparent 1px 29px),
+      linear-gradient(180deg,#FFFDF8,#FDF8EC);
+    border:1px solid rgba(180,139,76,.22);
+    box-shadow:inset 0 1px 0 #fff, 0 10px 24px -20px rgba(90,66,34,.5);
+  }
+  .letter-paper::before{
+    content:'';position:absolute;left:15px;top:22px;bottom:22px;width:1px;
+    background:rgba(180,139,76,.22);
+  }
+  .photo-ph{
+    position:relative;
+    display:block;width:100%;margin:0;padding:28px 16px 24px;
+    border:1.5px dashed rgba(180,139,76,.5);border-radius:12px;
+    background:rgba(255,255,255,.62);color:inherit;font:inherit;text-align:center;
+    cursor:zoom-in;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+    transition:background .25s,border-color .25s;
+  }
+  .photo-ph:active{background:rgba(255,255,255,.85);border-color:var(--gold)}
+  .photo-ph.has-photo{padding:0;border:1px solid rgba(180,139,76,.18);background:none;overflow:hidden;border-radius:10px}
+  .photo-ph.has-photo .letter-img{display:block;width:100%;height:auto;cursor:zoom-in}
+  .photo-ph.has-photo .ph-tap{position:absolute;right:8px;bottom:8px;margin:0;padding:3px 8px 2px;border-radius:20px;background:rgba(48,35,23,.62);color:#F7EBD4;font-size:8.5px;letter-spacing:.14em;backdrop-filter:blur(2px)}
+
+  /* ── 편지 미디어: 사진 · 영상 혼합 ── */
+  .letter-media{display:grid;gap:12px}
+  .letter-video{margin:0}
+  .letter-video video{
+    display:block;width:100%;max-width:100%;height:auto;min-height:170px;max-height:62vh;max-height:62dvh;
+    border-radius:10px;background:#201810;
+    box-shadow:0 10px 22px -16px rgba(40,28,16,.85), 0 0 0 1px rgba(180,139,76,.18);
+  }
+  .letter-video-cap{
+    display:flex;align-items:center;gap:6px;margin:9px 0 0;
+    font-family:var(--serif);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);
+  }
+  .letter-video-cap i{font-style:normal;font-size:8px}
+
+  .ph-row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin:0 0 15px}
+  .ph-chip{
+    display:inline-flex;align-items:center;gap:5px;padding:4px 9px 3px;border-radius:20px;
+    border:1px solid var(--gold-line);background:rgba(255,255,255,.72);
+    font-size:10.5px;color:#7A5C34;letter-spacing:.01em;white-space:nowrap;
+  }
+  .ph-chip svg{width:13px;height:13px;flex:none}
+  .ph-chip svg path,.ph-chip svg rect,.ph-chip svg polygon,.ph-chip svg line{stroke:var(--gold);fill:none;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+  .ph-or{font-family:var(--serif);font-size:9.5px;letter-spacing:.18em;color:var(--ink-faint);text-transform:uppercase}
+  .ph-ic{display:block;width:40px;height:40px;margin:0 auto 13px;opacity:.85}
+  .ph-ic path,.ph-ic rect,.ph-ic circle,.ph-ic line{stroke:var(--gold);fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+  .ph-main{display:block;font-size:13.5px;line-height:1.65;color:#5B4936;letter-spacing:-.005em}
+  .ph-sub{display:block;margin:8px auto 0;max-width:250px;font-size:11px;line-height:1.7;color:var(--ink-faint);letter-spacing:.005em}
+  .ph-tap{display:block;margin:11px 0 0;font-size:9.5px;letter-spacing:.12em;color:var(--gold);text-transform:uppercase;font-family:var(--serif)}
+
+  .letter-sign{
+    margin:16px 0 0;text-align:right;font-family:var(--serif);font-style:italic;
+    font-size:13px;letter-spacing:.06em;color:#8A6B3E;
+  }
+  .sheet-foot{
+    margin:20px 0 0;padding-top:14px;border-top:1px solid var(--gold-line-soft);
+    text-align:center;font-family:var(--serif);font-size:9.5px;letter-spacing:.3em;
+    text-transform:uppercase;color:var(--gold);
+  }
+
+  /* ─────────────  zoom viewer  ───────────── */
+  .zoom{
+    position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;
+    background:rgba(24,17,10,.94);opacity:0;transition:opacity .26s var(--ease);
+    touch-action:none;overscroll-behavior:none;
+  }
+  .zoom[hidden]{display:none}
+  .zoom.is-show{opacity:1}
+  .zoom-stage{
+    transform-origin:center center;will-change:transform;
+    transition:transform .12s linear;max-width:86vw;
+  }
+  .zoom-stage.is-dragging{transition:none}
+  .zoom-stage .photo-ph{position:relative;width:86vw;max-width:420px;background:#FFFDF7;cursor:default}
+  .zoom-stage .letter-img{width:86vw;max-width:420px;display:block;border-radius:8px}
+  .zoom-close{
+    position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;
+    width:38px;height:38px;border-radius:50%;border:1px solid rgba(247,235,212,.4);
+    background:rgba(30,22,14,.6);color:#F7EBD4;font-size:15px;line-height:1;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+  }
+  .zoom-hint{
+    position:absolute;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));
+    text-align:center;font-size:11px;letter-spacing:.05em;color:rgba(247,235,212,.68);
+    padding:0 24px;
+  }
+
+  @media (max-width:360px){
+    .env-title{font-size:16px}
+    .env-inner{padding:17px 17px 15px}
+    .seal{width:54px;height:54px;margin-top:-27px;right:14px}
+    .env-head,.env-title,.env-meta{padding-right:68px}
+    .tl-label{font-size:9.5px}
+    .tl-ticket{font-size:8px;letter-spacing:.1em}
+  }
+  @media (min-width:440px){
+    .env-title{font-size:18.5px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+    #snow{display:none}
+  }
+
+  /* ─────────────  access gate  ───────────── */
+  html:not([data-gate="open"]) .page,
+  html:not([data-gate="open"]) .pv-banner,
+  html:not([data-gate="open"]) .toast,
+  html:not([data-gate="open"]) .sheet-layer,
+  html:not([data-gate="open"]) .zoom{display:none!important}
+  html[data-gate="open"] .lock{display:none}
+  html[data-gate="open"] .lock.is-leaving{display:flex}
+  .lock[hidden]{display:none!important}
+
+  .lock{
+    position:fixed;inset:0;z-index:80;
+    display:flex;align-items:flex-start;justify-content:center;
+    padding:calc(30px + env(safe-area-inset-top)) 22px calc(26px + env(safe-area-inset-bottom));
+    overflow-y:auto;
+    background:
+      radial-gradient(120% 58% at 50% -8%, rgba(255,253,248,.97) 0%, rgba(255,253,248,0) 62%),
+      radial-gradient(88% 48% at 0% 102%, rgba(216,182,120,.26), rgba(216,182,120,0) 62%),
+      radial-gradient(70% 40% at 100% 10%, rgba(255,255,255,.72), rgba(255,255,255,0) 66%),
+      rgba(251,245,233,.93);
+    -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
+    transition:opacity .55s var(--ease), transform .55s var(--ease), filter .55s var(--ease);
+  }
+  .lock.is-leaving{opacity:0;transform:scale(1.015);filter:blur(4px);pointer-events:none}
+  .lock-card{position:relative;width:100%;max-width:322px;margin:auto;text-align:center}
+  .lock-seal{width:58px;height:58px;margin:0 auto 8px;opacity:.95;filter:drop-shadow(0 6px 10px rgba(96,26,26,.26))}
+  .lock-seal svg{display:block;width:100%;height:100%;overflow:visible}
+  .lock-seal text{font-family:'Cormorant Garamond',serif;font-size:26px;fill:#F9E9DE}
+  .lock-kicker{
+    font-family:var(--serif);font-size:10px;letter-spacing:.36em;text-transform:uppercase;
+    color:var(--gold);margin:0 0 14px;
+  }
+  .lock-title{
+    font-family:var(--kr);font-weight:400;font-size:clamp(21px,6.1vw,25px);line-height:1.45;
+    letter-spacing:.02em;color:#3A2E23;margin:0;
+  }
+  .lock-hint{margin:16px 0 0;font-size:13.5px;line-height:1.7;color:#5A4936}
+  .lock-sub{
+    margin:6px 0 0;font-family:var(--serif);font-size:10px;letter-spacing:.24em;
+    text-transform:uppercase;color:var(--ink-faint);
+  }
+  .lock-field{position:relative;width:186px;margin:24px auto 0}
+  .lock-input{
+    display:block;width:100%;padding:5px 4px 11px;
+    border:0;border-bottom:1px solid var(--gold-line);border-radius:0;background:transparent;
+    font-family:var(--serif);font-size:31px;line-height:1.2;letter-spacing:.36em;text-indent:.36em;
+    text-align:center;color:#3A2E23;
+    -webkit-appearance:none;appearance:none;
+    transition:border-color .3s var(--ease), box-shadow .3s var(--ease);
+  }
+  .lock-input::placeholder{color:rgba(160,143,121,.42);letter-spacing:.3em;text-indent:.3em}
+  .lock-input:focus{outline:none;border-bottom-color:var(--gold);box-shadow:0 12px 18px -18px rgba(180,139,76,.95)}
+  .lock.is-error .lock-field{animation:lockShake .5s var(--ease)}
+  .lock.is-error .lock-input{border-bottom-color:rgba(164,64,61,.72)}
+  @keyframes lockShake{
+    0%,100%{transform:translateX(0)}
+    14%{transform:translateX(-8px)}
+    30%{transform:translateX(7px)}
+    48%{transform:translateX(-5px)}
+    66%{transform:translateX(3.5px)}
+    84%{transform:translateX(-2px)}
+  }
+  .lock-msg{
+    margin:13px 0 0;min-height:19px;font-size:12px;line-height:1.6;
+    color:var(--wax);opacity:0;transition:opacity .3s var(--ease);
+  }
+  .lock-msg.is-show{opacity:1}
+  .lock-btn{
+    display:block;width:100%;max-width:186px;margin:20px auto 0;padding:13px 10px;
+    border:1px solid rgba(180,139,76,.55);border-radius:999px;
+    background:linear-gradient(178deg, rgba(255,253,247,.92), rgba(246,232,206,.76));
+    color:#5A462E;font-family:var(--kr);font-size:13.5px;letter-spacing:.16em;
+    cursor:pointer;-webkit-tap-highlight-color:transparent;
+    box-shadow:0 12px 24px -18px rgba(90,66,34,.75), inset 0 1px 0 rgba(255,255,255,.9);
+    transition:transform .25s var(--ease), box-shadow .25s var(--ease), background .3s;
+  }
+  .lock-btn:active{transform:translateY(1px) scale(.99);box-shadow:0 6px 14px -12px rgba(90,66,34,.8)}
+  .lock-btn:focus-visible{outline:2px solid rgba(180,139,76,.6);outline-offset:3px}
+  .lock.is-ok .lock-btn{background:linear-gradient(178deg,#FBF1DC,#F1DFBE);border-color:rgba(180,139,76,.8)}
+  .lock-foot{margin:26px 0 0;font-family:var(--serif);font-size:11px;letter-spacing:.24em;color:var(--ink-faint)}
+  .lock-foot b{color:var(--wax);font-weight:400}
+  .lock-pv{margin:10px 0 0;font-size:9.5px;line-height:1.65;color:var(--ink-faint);opacity:.85}
+  .lock-pv[hidden]{display:none}
+</style>
+</head>
+<body>
+
+<!-- shared wax seal shape -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="waxGrad" cx="33%" cy="27%" r="78%">
+      <stop offset="0%" stop-color="#C15A4E"/>
+      <stop offset="42%" stop-color="#A94240"/>
+      <stop offset="78%" stop-color="#8E3230"/>
+      <stop offset="100%" stop-color="#73211F"/>
+    </radialGradient>
+    <linearGradient id="waxSheen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff" stop-opacity=".34"/>
+      <stop offset="55%" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <g id="seal-shape">
+      <path d="M50 3.4c9.6 4.2 19.7.4 26.7 8.2 6.9 7.7 15.1 11.4 15.2 21.4.1 9.8 4.3 17.6-1.4 26.7-5.7 9-5.8 18.9-15.7 24.2-9.6 5.2-17.7 11.4-28 9.3-10.2-2-19.9.2-26.9-8.3-6.9-8.4-12.7-14.5-12.6-25.4.1-10.8-3.7-17.5-.4-26.4 3.3-9 9.4-16.7 19-21.3C34.6 8.1 40.6.6 50 3.4z" fill="url(#waxGrad)"/>
+      <path d="M50 3.4c9.6 4.2 19.7.4 26.7 8.2 6.9 7.7 15.1 11.4 15.2 21.4.1 9.8 4.3 17.6-1.4 26.7-5.7 9-5.8 18.9-15.7 24.2-9.6 5.2-17.7 11.4-28 9.3-10.2-2-19.9.2-26.9-8.3-6.9-8.4-12.7-14.5-12.6-25.4.1-10.8-3.7-17.5-.4-26.4 3.3-9 9.4-16.7 19-21.3C34.6 8.1 40.6.6 50 3.4z" fill="url(#waxSheen)"/>
+      <circle cx="50" cy="50" r="31" fill="none" stroke="#F6E2D4" stroke-opacity=".34" stroke-width="1.1"/>
+      <circle cx="50" cy="50" r="26.5" fill="none" stroke="#4E0F0E" stroke-opacity=".28" stroke-width="1"/>
+      <circle cx="50" cy="50" r="24" fill="#912F2C" fill-opacity=".28"/>
+    </g>
+  </defs>
+</svg>
+
+<div class="grain" aria-hidden="true"></div>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<!-- 접근 잠금 화면 · 비밀번호를 넣기 전에는 본문(티켓·편지)을 그리지 않습니다 -->
+<section class="lock" id="lockScreen" role="dialog" aria-modal="true" aria-labelledby="lockTitle" aria-describedby="lockHint">
+  <form class="lock-card" id="lockForm" autocomplete="off" novalidate>
+    <div class="lock-seal" aria-hidden="true">
+      <svg viewBox="0 0 100 100"><use href="#seal-shape"/><text x="50" y="62" text-anchor="middle">♥</text></svg>
+    </div>
+    <p class="lock-kicker">Private Invitation</p>
+    <h1 class="lock-title" id="lockTitle">우리만의 기념일 위크</h1>
+    <p class="lock-hint" id="lockHint">우리가 처음 연애를 시작한 연도는?</p>
+    <p class="lock-sub">네 자리 숫자</p>
+
+    <div class="lock-field" id="lockField">
+      <input class="lock-input" id="lockInput" type="tel" inputmode="numeric" pattern="[0-9]*"
+             maxlength="4" placeholder="••••" enterkeyhint="done"
+             autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+             aria-label="네 자리 숫자 비밀번호">
+    </div>
+
+    <p class="lock-msg" id="lockMsg" role="status" aria-live="polite"></p>
+    <button class="lock-btn" id="lockBtn" type="submit">열기</button>
+
+    <p class="lock-foot">JY <b>♥</b> YJ</p>
+    <p class="lock-pv" id="lockPv" hidden>미리보기 모드 · 숫자를 넣으면 실제 화면과 똑같이 열려요</p>
+  </form>
+</section>
+
+<div class="pv-banner" role="status">미리보기 모드 <span>모든 봉투가 열린 상태예요</span></div>
+
+<main class="page">
+
+  <header class="hero">
+    <p class="kicker">2026 · Dec 8 — Dec 15</p>
+    <h1>
+      <span class="row">Family</span>
+      <span class="row"><em>Anniversary</em></span>
+      <span class="row">Week</span>
+    </h1>
+    <p class="hero-sub">
+      <b>박준영 · 홍영주 · 박윤서</b>의 첫 기념일 위크<br>
+      세 통의 손편지가 날짜에 맞춰 봉인을 풀어요
+    </p>
+    <div class="rule"><i>◆</i></div>
+
+    <figure class="ticket">
+      <img src="./ticket.png" width="1080" height="720" alt="Family Anniversary Week 보딩패스 티켓 — DEC 8 ~ DEC 15, 2026, JY &amp; YJ &amp; YOONSEOx">
+    </figure>
+
+    <ol class="timeline" aria-label="기념일 위크 일정">
+      <li class="tl" data-date="2026-12-08">
+        <span class="tl-dot"></span>
+        <span class="tl-date">12.08<em>TUE</em></span>
+        <span class="tl-label">결혼 2주년</span>
+      </li>
+      <li class="tl" data-date="2026-12-11">
+        <span class="tl-dot"></span>
+        <span class="tl-date">12.11<em>FRI</em></span>
+        <span class="tl-label">연애 시작 기념일</span>
+      </li>
+      <li class="tl is-party" data-date="2026-12-12">
+        <span class="tl-dot"></span>
+        <span class="tl-date">12.12<em>SAT</em></span>
+        <span class="tl-label">윤서 돌잔치</span>
+        <span class="tl-ticket">1ST PARTY</span>
+      </li>
+      <li class="tl" data-date="2026-12-15">
+        <span class="tl-dot"></span>
+        <span class="tl-date">12.15<em>TUE</em></span>
+        <span class="tl-label">윤서 첫 생일</span>
+      </li>
+    </ol>
+  </header>
+
+  <section class="letters" aria-labelledby="lettersTitle">
+    <div class="sec-head">
+      <h2 class="sec-title" id="lettersTitle">세 통의 손편지</h2>
+      <p class="sec-sub">봉인은 그날 자정, 조용히 풀립니다</p>
+    </div>
+
+    <ul class="envelopes">
+
+      <!-- 12.08 -->
+      <li>
+        <button class="env is-locked" type="button" data-day="1208"
+                data-target="2026-12-07T15:00:00Z" aria-haspopup="dialog">
+          <span class="env-inner">
+            <svg class="env-flap" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 60 L50 16 L100 60"/>
+            </svg>
+            <span class="env-head">
+              <span class="env-date">12.08 <em>TUE</em></span>
+              <span class="env-tag">결혼 2주년</span>
+            </span>
+            <span class="env-title">우리가 부부가 된 날</span>
+            <span class="env-meta" data-count>봉인되어 있어요 · 남은 시간을 세는 중</span>
+            <span class="seal" aria-hidden="true">
+              <svg viewBox="0 0 100 100"><use href="#seal-shape"/><text x="50" y="60" text-anchor="middle">JY</text></svg>
+            </span>
+          </span>
+        </button>
+      </li>
+
+      <!-- 12.11 -->
+      <li>
+        <button class="env is-locked" type="button" data-day="1211"
+                data-target="2026-12-10T15:00:00Z" aria-haspopup="dialog">
+          <span class="env-inner">
+            <svg class="env-flap" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 60 L50 16 L100 60"/>
+            </svg>
+            <span class="env-head">
+              <span class="env-date">12.11 <em>FRI</em></span>
+              <span class="env-tag">연애 시작</span>
+            </span>
+            <span class="env-title">설렘이 시작된 그날</span>
+            <span class="env-meta" data-count>봉인되어 있어요 · 남은 시간을 세는 중</span>
+            <span class="seal" aria-hidden="true">
+              <svg viewBox="0 0 100 100"><use href="#seal-shape"/><text x="50" y="60" text-anchor="middle">YJ</text></svg>
+            </span>
+          </span>
+        </button>
+      </li>
+
+      <!-- 12.15 -->
+      <li>
+        <button class="env is-locked" type="button" data-day="1215"
+                data-target="2026-12-14T15:00:00Z" aria-haspopup="dialog">
+          <span class="env-inner">
+            <svg class="env-flap" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 60 L50 16 L100 60"/>
+            </svg>
+            <span class="env-head">
+              <span class="env-date">12.15 <em>TUE</em></span>
+              <span class="env-tag">첫 생일</span>
+            </span>
+            <span class="env-title">윤서, 엄마 아빠 1년 차</span>
+            <span class="env-meta" data-count>봉인되어 있어요 · 남은 시간을 세는 중</span>
+            <span class="seal" aria-hidden="true">
+              <svg viewBox="0 0 100 100"><use href="#seal-shape"/><text x="50" y="60" text-anchor="middle">YS</text></svg>
+            </span>
+          </span>
+        </button>
+      </li>
+
+    </ul>
+  </section>
+
+  <footer class="foot">
+    <div class="foot-line"><i>❄</i></div>
+    <p class="foot-names">JY <b>♥</b> YJ <b>♥</b> YOONSEOx</p>
+    <p class="foot-motto">Memories · Love · Forever</p>
+    <p class="foot-note">봉투를 누르면 편지가 열려요<br>손편지 사진은 두 손가락으로 확대, 영상편지는 그 자리에서 재생됩니다</p>
+  </footer>
+
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<section class="sheet-layer" id="sheetLayer" hidden>
+  <div class="sheet-backdrop" data-close></div>
+  <article class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" aria-describedby="sheetSub">
+    <div class="grip" aria-hidden="true"></div>
+    <button class="sheet-close" type="button" data-close aria-label="편지 닫기">✕</button>
+    <div class="sheet-scroll">
+      <p class="sheet-date" id="sheetDate"></p>
+      <h2 class="sheet-title" id="sheetTitle"></h2>
+      <p class="sheet-sub" id="sheetSub"></p>
+      <p class="sheet-note" id="sheetNote"></p>
+      <div class="letter-paper" id="letterPaper"></div>
+      <p class="sheet-foot">Family Anniversary Week · 2026</p>
+    </div>
+  </article>
+</section>
+
+<section class="zoom" id="zoomLayer" hidden aria-label="사진 확대 보기" role="dialog" aria-modal="true">
+  <button class="zoom-close" type="button" id="zoomClose" aria-label="확대 보기 닫기">✕</button>
+  <div class="zoom-stage" id="zoomStage"></div>
+  <p class="zoom-hint">두 손가락으로 확대 · 두 번 탭하면 원래 크기</p>
+</section>
+
+<script>
+/* ─────────────  access gate  ─────────────
+   비밀번호는 소스에 평문으로 두지 않고 SHA-256 해시로만 비교합니다.
+   crypto.subtle은 file:// · http:// 비보안 컨텍스트에서 undefined일 수 있어 쓰지 않고,
+   순수 JS 동기 SHA-256만 사용합니다(file:// · https:// 에서 결과가 동일). */
+(function () {
+  'use strict';
+
+  /*<sha256>*/
+  var K = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+  ];
+
+  function ror(x, n) { return (x >>> n) | (x << (32 - n)); }
+
+  function utf8Bytes(str) {
+    var out = [], i, c;
+    for (i = 0; i < str.length; i++) {
+      c = str.charCodeAt(i);
+      if (c < 0x80) {
+        out.push(c);
+      } else if (c < 0x800) {
+        out.push(0xc0 | (c >> 6), 0x80 | (c & 63));
+      } else if (c < 0xd800 || c >= 0xe000) {
+        out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+      } else {
+        i++;
+        c = 0x10000 + (((c & 0x3ff) << 10) | (str.charCodeAt(i) & 0x3ff));
+        out.push(0xf0 | (c >> 18), 0x80 | ((c >> 12) & 63), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+      }
+    }
+    return out;
+  }
+
+  function sha256Hex(str) {
+    var H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    var bytes = utf8Bytes(str);
+    var bitLen = bytes.length * 8;
+    var w = new Array(64);
+    var i, t, off, a, b, c, d, e, f, g, h, t1, t2, s0, s1, S0, S1;
+
+    bytes.push(0x80);
+    while (bytes.length % 64 !== 56) bytes.push(0);
+    bytes.push(0, 0, 0, 0);
+    bytes.push((bitLen >>> 24) & 255, (bitLen >>> 16) & 255, (bitLen >>> 8) & 255, bitLen & 255);
+
+    for (off = 0; off < bytes.length; off += 64) {
+      for (t = 0; t < 16; t++) {
+        i = off + t * 4;
+        w[t] = (bytes[i] << 24) | (bytes[i + 1] << 16) | (bytes[i + 2] << 8) | bytes[i + 3];
+      }
+      for (t = 16; t < 64; t++) {
+        s0 = ror(w[t - 15], 7) ^ ror(w[t - 15], 18) ^ (w[t - 15] >>> 3);
+        s1 = ror(w[t - 2], 17) ^ ror(w[t - 2], 19) ^ (w[t - 2] >>> 10);
+        w[t] = (w[t - 16] + s0 + w[t - 7] + s1) | 0;
+      }
+
+      a = H[0]; b = H[1]; c = H[2]; d = H[3]; e = H[4]; f = H[5]; g = H[6]; h = H[7];
+
+      for (t = 0; t < 64; t++) {
+        S1 = ror(e, 6) ^ ror(e, 11) ^ ror(e, 25);
+        t1 = (h + S1 + ((e & f) ^ (~e & g)) + K[t] + w[t]) | 0;
+        S0 = ror(a, 2) ^ ror(a, 13) ^ ror(a, 22);
+        t2 = (S0 + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0;
+        d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+
+      H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+      H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+    }
+
+    var hex = '';
+    for (i = 0; i < 8; i++) hex += ('00000000' + (H[i] >>> 0).toString(16)).slice(-8);
+    return hex;
+  }
+  /*</sha256>*/
+
+  /* ── 비교용 상수 ── */
+  var SALT = 'faw.gate.2026|';
+  var TARGET = '771fb148656f238233b88bb06c0f47853fd6734b04a10789fba57d32f3b45b13';
+  var KEY = 'faw.gate.v1';
+  var OPEN = 'open';
+
+  var root = document.documentElement;
+  var lock = document.getElementById('lockScreen');
+  var form = document.getElementById('lockForm');
+  var input = document.getElementById('lockInput');
+  var field = document.getElementById('lockField');
+  var msg = document.getElementById('lockMsg');
+  var pvNote = document.getElementById('lockPv');
+  if (!lock || !form || !input) return;
+
+  if (root.getAttribute('data-gate') === OPEN) { lock.hidden = true; return; }
+
+  /* ?preview=1 이어도 잠금 화면은 그대로 — 대신 아주 작은 미리보기 안내만 덧붙입니다 */
+  if (/[?&]preview=(?:1|true|yes)(?:&|$)/.test(location.search) && pvNote) pvNote.hidden = false;
+
+  var busy = false;
+  var shakeTimer = 0;
+  var busyTimer = 0;
+
+  function clearError() {
+    clearTimeout(shakeTimer);
+    lock.classList.remove('is-error');
+    msg.classList.remove('is-show');
+    msg.textContent = '';
+    input.removeAttribute('aria-invalid');
+  }
+
+  function showError() {
+    input.setAttribute('aria-invalid', 'true');
+    msg.textContent = '힌트: 우리가 처음 만난 해 💛';
+    msg.classList.add('is-show');
+
+    /* 흔들림 애니메이션 재시작 */
+    lock.classList.remove('is-error');
+    void field.offsetWidth;
+    lock.classList.add('is-error');
+
+    clearTimeout(shakeTimer);
+    shakeTimer = setTimeout(function () {
+      lock.classList.remove('is-error');
+      if (document.activeElement === input) input.select();
+    }, 520);
+  }
+
+  function unlock() {
+    busy = true;
+    try { sessionStorage.setItem(KEY, OPEN); } catch (err) {}
+    input.blur();
+    msg.classList.remove('is-show');
+    lock.classList.add('is-ok');
+
+    /* 본문을 먼저 드러내고, 잠금 화면은 그 위에서 부드럽게 사라집니다 */
+    root.setAttribute('data-gate', OPEN);
+    lock.classList.add('is-leaving');
+
+    setTimeout(function () {
+      lock.hidden = true;
+      lock.classList.remove('is-leaving');
+      var main = document.querySelector('main.page');
+      if (main) {
+        main.setAttribute('tabindex', '-1');
+        try { main.focus({ preventScroll: true }); } catch (err) {}
+      }
+    }, 640);
+  }
+
+  function digitsIn() {
+    return (input.value || '').replace(/[^0-9]/g, '');
+  }
+
+  function submit() {
+    if (root.getAttribute('data-gate') === OPEN) return;
+    var v = digitsIn();
+    if (v.length !== 4) return;
+
+    if (sha256Hex(SALT + v) === TARGET) {
+      clearTimeout(busyTimer);
+      unlock();
+      return;
+    }
+
+    /* 오답이면 흔들림 한 번만 — 그 사이 다시 넣은 값은 흔들림이 끝난 뒤에 판정합니다 */
+    if (busy) return;
+    busy = true;
+    showError();
+    clearTimeout(busyTimer);
+    busyTimer = setTimeout(function () {
+      busy = false;
+      if (digitsIn().length === 4) submit();
+    }, 520);
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    submit();
+  });
+
+  input.addEventListener('input', function () {
+    var digits = (input.value || '').replace(/[^0-9]/g, '').slice(0, 4);
+    if (input.value !== digits) input.value = digits;
+    if (lock.classList.contains('is-error')) clearError();
+    if (digits.length === 4) submit();
+  });
+
+  input.addEventListener('focus', function () {
+    if (lock.classList.contains('is-error')) input.select();
+  });
+
+  /* 자동 포커스 */
+  setTimeout(function () {
+    if (lock.hidden) return;
+    try { input.focus({ preventScroll: true }); } catch (err) { input.focus(); }
+  }, 260);
+
+})();
+</script>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ────────────────────────────  config  ──────────────────────────── */
+  var PREVIEW = (function () {
+    var v = new URLSearchParams(location.search).get('preview');
+    return v === '1' || v === 'true' || v === 'yes';
+  })();
+
+  /* 오늘 날짜 비교는 기기 시간대와 무관하게 KST(UTC+9) 기준 */
+  var KST_MS = 9 * 60 * 60 * 1000;
+
+  var DAYS = {
+    '1208': {
+      id: '1208',
+      month: 8, dayText: '12월 8일 화요일',
+      title: '결혼 2주년',
+      sub: '우리가 부부가 된 날',
+      note: '2024년 12월 8일. 두 사람이 가족이 된 날이에요.',
+      sign: 'from. 준영',
+      /* ── 콘텐츠 슬롯 ──
+         image: 손편지 사진 경로 (예: 'photos/1208-1.jpg')
+         video: 영상편지 경로   (예: 'videos/1208.mp4')
+         둘 중 하나만 넣어도 되고, 둘 다 넣으면 사진 → 영상 순서로 함께 표시됩니다. */
+      image: '',
+      video: '',
+      poster: '',
+      videoCaption: '영상편지 · 12.08'
+    },
+    '1211': {
+      id: '1211',
+      month: 11, dayText: '12월 11일 금요일',
+      title: '연애 시작 기념일',
+      sub: '설렘이 시작된 그날',
+      note: '그날의 설렘을 아직도 기억해. 오늘도 같은 마음이야.',
+      sign: 'from. 준영',
+      image: '',
+      video: '',
+      poster: '',
+      videoCaption: '영상편지 · 12.11'
+    },
+    '1215': {
+      id: '1215',
+      month: 15, dayText: '12월 15일 화요일',
+      title: '윤서 첫 생일',
+      sub: '엄마 · 아빠 1년 차 졸업',
+      note: '윤서야, 첫 생일 축하해. 엄마 아빠 1년 차, 무사히 졸업!',
+      sign: 'from. 아빠',
+      image: '',
+      video: '',
+      poster: '',
+      videoCaption: '영상편지 · 12.15'
+    }
+  };
+
+  var PH_ICON =
+    '<svg class="ph-ic" viewBox="0 0 52 44" aria-hidden="true">' +
+      '<rect x="4" y="8" width="33" height="23" rx="2.6"/>' +
+      '<path d="M4 10.6 20.5 21.5 37 10.6"/>' +
+      '<circle cx="40" cy="30.5" r="8.6"/>' +
+      '<path d="M37.6 26.9 43.6 30.5 37.6 34.1z"/>' +
+    '</svg>';
+
+  var CHIP_PHOTO =
+    '<span class="ph-chip"><svg viewBox="0 0 20 20" aria-hidden="true">' +
+      '<rect x="2.6" y="5" width="14.8" height="10" rx="1.6"/>' +
+      '<path d="M2.6 6.3 10 11.3 17.4 6.3"/>' +
+    '</svg>손편지 사진</span>';
+
+  var CHIP_VIDEO =
+    '<span class="ph-chip"><svg viewBox="0 0 20 20" aria-hidden="true">' +
+      '<rect x="2.6" y="4.6" width="14.8" height="10.8" rx="2"/>' +
+      '<path d="M8.5 7.8 12.6 10 8.5 12.2z"/>' +
+    '</svg>영상편지</span>';
+
+  /* ────────────────────────────  helpers  ──────────────────────────── */
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  var toastEl = $('#toast');
+  var toastTimer = 0;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('is-show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('is-show'); }, 2600);
+  }
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  /* 남은 시간 → "D-7 · 06:32:10 후 열려요" */
+  function countdownText(targetMs) {
+    var r = targetMs - Date.now();
+    if (r <= 0) return '';
+    var d = Math.floor(r / 86400000);
+    var h = Math.floor(r / 3600000) % 24;
+    var m = Math.floor(r / 60000) % 60;
+    var s = Math.floor(r / 1000) % 60;
+    var head = d >= 1 ? 'D-' + d : 'D-DAY';
+    if (d === 0 && h === 0 && m === 0 && s === 0) return '곧 열려요 ✨';
+    return head + ' · ' + pad(h) + ':' + pad(m) + ':' + pad(s) + ' 후 열려요';
+  }
+
+  /* KST 기준 오늘 (YYYY-MM-DD) */
+  function kstToday() {
+    var t = new Date(Date.now() + KST_MS);
+    return t.getUTCFullYear() + '-' + pad(t.getUTCMonth() + 1) + '-' + pad(t.getUTCDate());
+  }
+
+  /* ────────────────────────────  timeline  ──────────────────────────── */
+  (function markTimeline() {
+    var today = kstToday();
+    $$('.tl').forEach(function (li) {
+      var d = li.getAttribute('data-date');
+      if (d < today) li.classList.add('is-past');
+      if (d === today) { li.classList.add('is-past'); li.classList.add('is-today'); }
+    });
+  })();
+
+  /* ────────────────────────────  envelopes  ──────────────────────────── */
+  var envelopes = $$('.env').map(function (btn) {
+    return {
+      btn: btn,
+      inner: $('.env-inner', btn),
+      meta: $('[data-count]', btn),
+      day: btn.getAttribute('data-day'),
+      target: Date.parse(btn.getAttribute('data-target')),
+      unlocked: false
+    };
+  });
+
+  function unlock(env, silent) {
+    if (env.unlocked) return;
+    env.unlocked = true;
+    env.btn.classList.remove('is-locked');
+    env.btn.classList.add('is-open');
+    env.meta.classList.add('is-open-txt');
+    env.meta.textContent = PREVIEW
+      ? '미리보기로 열린 편지예요'
+      : '봉인이 풀렸어요 · 탭해서 편지 보기';
+    env.btn.setAttribute('aria-label', DAYS[env.day].title + ' 손편지 열기');
+    if (!silent) {
+      env.inner.classList.add('shake');
+      setTimeout(function () { env.inner.classList.remove('shake'); }, 520);
+    }
+  }
+
+  function refresh() {
+    envelopes.forEach(function (env) {
+      if (env.unlocked) return;
+      if (PREVIEW || Date.now() >= env.target) {
+        unlock(env, true);
+        return;
+      }
+      env.meta.textContent = countdownText(env.target);
+    });
+  }
+
+  if (PREVIEW) document.body.classList.add('is-preview');
+  refresh();
+  setInterval(refresh, 1000);
+
+  envelopes.forEach(function (env) {
+    env.btn.addEventListener('click', function () {
+      if (!env.unlocked) {
+        env.inner.classList.remove('shake');
+        /* 리플로우로 애니메이션 재시작 */
+        void env.inner.offsetWidth;
+        env.inner.classList.add('shake');
+        setTimeout(function () { env.inner.classList.remove('shake'); }, 520);
+        var m = DAYS[env.day].month;
+        showToast('12월 ' + m + '일 자정(00:00)에 열립니다 💌');
+        return;
+      }
+      openSheet(env.day);
+    });
+  });
+
+  /* ────────────────────────────  letter sheet  ──────────────────────────── */
+  var sheetLayer = $('#sheetLayer');
+  var sheetDate = $('#sheetDate');
+  var sheetTitle = $('#sheetTitle');
+  var sheetSub = $('#sheetSub');
+  var sheetNote = $('#sheetNote');
+  var letterPaper = $('#letterPaper');
+  var lastFocus = null;
+  var sheetTimer = 0;
+
+  function buildLetterBody(d) {
+    var parts = [];
+
+    if (d.image) {
+      parts.push(
+        '<button class="photo-ph has-photo" type="button" data-zoom="' + d.id + '">' +
+          '<img class="letter-img" src="' + d.image + '" alt="' + d.title + ' 손편지 사진">' +
+          '<span class="ph-tap">탭하면 크게 보기</span>' +
+        '</button>'
+      );
+    }
+
+    if (d.video) {
+      parts.push(
+        '<figure class="letter-video">' +
+          '<video controls playsinline webkit-playsinline preload="metadata"' +
+            (d.poster ? ' poster="' + d.poster + '"' : '') +
+            ' src="' + d.video + '"></video>' +
+          '<figcaption class="letter-video-cap"><i>▶</i>' + (d.videoCaption || '영상편지') + '</figcaption>' +
+        '</figure>'
+      );
+    }
+
+    if (!parts.length) {
+      parts.push(
+        '<button class="photo-ph" type="button" data-zoom="' + d.id + '">' +
+          PH_ICON +
+          '<span class="ph-row">' + CHIP_PHOTO +
+            '<span class="ph-or">or</span>' + CHIP_VIDEO +
+          '</span>' +
+          '<span class="ph-main">준영 님의 손편지 사진 또는 영상편지가<br>이곳에 열립니다</span>' +
+          '<span class="ph-sub">종이에 쓴 편지를 찍은 사진, 또는 짧게 남긴 영상편지. 어느 쪽이든 이 자리에 담겨요.</span>' +
+          '<span class="ph-tap">탭하면 미리보기</span>' +
+        '</button>'
+      );
+    }
+
+    return '<div class="letter-media">' + parts.join('') + '</div>' +
+           '<p class="letter-sign">' + d.sign + '</p>';
+  }
+
+  function openSheet(id) {
+    var d = DAYS[id];
+    if (!d) return;
+    lastFocus = document.activeElement;
+
+    sheetDate.textContent = d.dayText;
+    sheetTitle.textContent = d.title;
+    sheetSub.textContent = d.sub;
+    sheetNote.textContent = d.note;
+
+    letterPaper.innerHTML = buildLetterBody(d);
+
+    clearTimeout(sheetTimer);
+    sheetLayer.hidden = false;
+    document.body.classList.add('is-locked-scroll');
+    /* 다음 프레임에 트랜지션 */
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        sheetLayer.classList.add('is-show');
+        var closeBtn = $('.sheet-close', sheetLayer);
+        if (closeBtn) closeBtn.focus({ preventScroll: true });
+      });
+    });
+  }
+
+  function closeSheet() {
+    sheetLayer.classList.remove('is-show');
+    document.body.classList.remove('is-locked-scroll');
+    clearTimeout(sheetTimer);
+    sheetTimer = setTimeout(function () {
+      sheetLayer.hidden = true;
+      if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+    }, 420);
+  }
+
+  $$('[data-close]', sheetLayer).forEach(function (el) {
+    el.addEventListener('click', closeSheet);
+  });
+
+  /* ────────────────────────────  zoom viewer  ──────────────────────────── */
+  var zoomLayer = $('#zoomLayer');
+  var zoomStage = $('#zoomStage');
+  var zState = { s: 1, x: 0, y: 0, baseS: 1, baseX: 0, baseY: 0, dist: 0, pointers: new Map(), dragStart: null, moved: false, lastTap: 0 };
+  var zBaseScale = 1;
+  var zMaxScale = 5;
+
+  function zApply(animate) {
+    zoomStage.classList.toggle('is-dragging', !animate);
+    zoomStage.style.transform = 'translate(' + zState.x + 'px,' + zState.y + 'px) scale(' + zState.s + ')';
+  }
+
+  function zClamp() {
+    var maxX = (zoomLayer.clientWidth * (zState.s - 1)) / 2;
+    var maxY = (zoomLayer.clientHeight * (zState.s - 1)) / 2;
+    zState.x = Math.min(maxX, Math.max(-maxX, zState.x));
+    zState.y = Math.min(maxY, Math.max(-maxY, zState.y));
+  }
+
+  function openZoom(sourceEl) {
+    zoomStage.innerHTML = '';
+    var clone = sourceEl.cloneNode(true);
+    clone.removeAttribute('data-zoom');
+    clone.style.pointerEvents = 'none';
+    zoomStage.appendChild(clone);
+    zState.s = 1; zState.x = 0; zState.y = 0;
+    zoomStage.style.transform = 'translate(0px,0px) scale(1)';
+    zoomLayer.hidden = false;
+    document.body.classList.add('is-locked-scroll');
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { zoomLayer.classList.add('is-show'); });
+    });
+  }
+
+  function closeZoom() {
+    zoomLayer.classList.remove('is-show');
+    if (sheetLayer.hidden) document.body.classList.remove('is-locked-scroll');
+    setTimeout(function () {
+      zoomLayer.hidden = true;
+      zoomStage.innerHTML = '';
+    }, 260);
+  }
+
+  $('#zoomClose').addEventListener('click', closeZoom);
+  zoomLayer.addEventListener('click', function (e) {
+    if (e.target === zoomLayer) closeZoom();
+  });
+
+  zoomStage.addEventListener('pointerdown', function (e) {
+    zoomStage.setPointerCapture(e.pointerId);
+    zState.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (zState.pointers.size === 2) {
+      var p = Array.from(zState.pointers.values());
+      zState.dist = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
+      zState.baseS = zState.s;
+    } else if (zState.pointers.size === 1) {
+      zState.baseX = zState.x; zState.baseY = zState.y;
+      zState.dragStart = { x: e.clientX, y: e.clientY };
+      zState.moved = false;
+    }
+  });
+
+  zoomStage.addEventListener('pointermove', function (e) {
+    if (!zState.pointers.has(e.pointerId)) return;
+    zState.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    var pts = Array.from(zState.pointers.values());
+
+    if (pts.length === 2) {
+      var d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if (zState.dist > 0) {
+        zState.s = Math.min(zMaxScale, Math.max(1, zState.baseS * (d / zState.dist)));
+        zClamp(); zApply(false);
+      }
+      zState.moved = true;
+      return;
+    }
+
+    if (pts.length === 1 && zState.s > 1) {
+      var dx = e.clientX - zState.dragStart.x;
+      var dy = e.clientY - zState.dragStart.y;
+      if (Math.abs(dx) + Math.abs(dy) > 4) zState.moved = true;
+      zState.x = zState.baseX + dx;
+      zState.y = zState.baseY + dy;
+      zClamp(); zApply(false);
+    }
+  });
+
+  function endPointer(e) {
+    if (!zState.pointers.has(e.pointerId)) return;
+    zState.pointers.delete(e.pointerId);
+
+    if (zState.pointers.size === 1) {
+      var rest = Array.from(zState.pointers.values())[0];
+      zState.baseX = zState.x; zState.baseY = zState.y;
+      zState.dragStart = { x: rest.x, y: rest.y };
+      zState.dist = 0;
+      return;
+    }
+    if (zState.pointers.size === 0) {
+      zState.dist = 0;
+      if (zState.s < 1.05) { zState.s = 1; zState.x = 0; zState.y = 0; zApply(true); }
+      else { zClamp(); zApply(true); }
+
+      /* double tap */
+      if (!zState.moved) {
+        var now = Date.now();
+        if (now - zState.lastTap < 300) {
+          if (zState.s > 1.2) { zState.s = 1; zState.x = 0; zState.y = 0; }
+          else { zState.s = 2.4; }
+          zApply(true);
+          zState.lastTap = 0;
+        } else {
+          zState.lastTap = now;
+        }
+      }
+    }
+  }
+
+  zoomStage.addEventListener('pointerup', endPointer);
+  zoomStage.addEventListener('pointercancel', endPointer);
+
+  zoomStage.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    var next = zState.s * Math.exp(-e.deltaY * 0.0016);
+    zState.s = Math.min(zMaxScale, Math.max(1, next));
+    zClamp(); zApply(false);
+  }, { passive: false });
+
+  /* 편지지 안의 사진(또는 플레이스홀더) 탭 → 확대 */
+  letterPaper.addEventListener('click', function (e) {
+    var target = e.target.closest('[data-zoom]');
+    if (target) openZoom(target);
+  });
+
+  /* ────────────────────────────  keyboard  ──────────────────────────── */
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (!zoomLayer.hidden) { closeZoom(); return; }
+    if (!sheetLayer.hidden) { closeSheet(); }
+  });
+
+  /* ────────────────────────────  snow  ──────────────────────────── */
+  (function snow() {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) return;
+    var c = document.getElementById('snow');
+    var ctx = c.getContext('2d');
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var W = 0, H = 0, flakes = [], raf = 0, last = 0;
+
+    function rand(a, b) { return a + Math.random() * (b - a); }
+
+    function makeFlake(initial) {
+      return {
+        x: rand(0, W),
+        y: initial ? rand(0, H) : rand(-40, -6),
+        r: rand(0.8, 2.5),
+        vy: rand(9, 26),
+        vx: rand(-7, 7),
+        a: rand(0.25, 0.72),
+        ph: rand(0, Math.PI * 2),
+        sp: rand(0.5, 1.3)
+      };
+    }
+
+    function resize() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      c.width = Math.round(W * dpr);
+      c.height = Math.round(H * dpr);
+      c.style.width = W + 'px';
+      c.style.height = H + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var n = Math.max(18, Math.min(54, Math.round(W / 8)));
+      flakes = [];
+      for (var i = 0; i < n; i++) flakes.push(makeFlake(true));
+    }
+
+    function frame(t) {
+      if (!last) last = t;
+      var dt = Math.min((t - last) / 1000, 0.05);
+      last = t;
+      ctx.clearRect(0, 0, W, H);
+      ctx.save();
+      ctx.fillStyle = '#FFFFFF';
+      for (var i = 0; i < flakes.length; i++) {
+        var f = flakes[i];
+        f.ph += f.sp * dt;
+        f.x += (f.vx + Math.sin(f.ph) * 8) * dt;
+        f.y += f.vy * dt;
+        if (f.y > H + 8) { flakes[i] = makeFlake(false); continue; }
+        if (f.x < -10) f.x = W + 8;
+        if (f.x > W + 10) f.x = -8;
+        ctx.globalAlpha = f.a;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+      raf = requestAnimationFrame(frame);
+    }
+
+    var rt = 0;
+    window.addEventListener('resize', function () {
+      clearTimeout(rt);
+      rt = setTimeout(resize, 180);
+    });
+
+    resize();
+    raf = requestAnimationFrame(frame);
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { cancelAnimationFrame(raf); last = 0; }
+      else { last = 0; raf = requestAnimationFrame(frame); }
+    });
+  })();
+
+})();
+</script>
+</body>
+</html>

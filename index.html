@@ -1061,7 +1061,7 @@
   <section class="letters" aria-labelledby="lettersTitle">
     <div class="sec-head">
       <h2 class="sec-title" id="lettersTitle">세 통의 손편지</h2>
-      <p class="sec-sub">봉인은 그날 자정, 조용히 풀립니다</p>
+      <p class="sec-sub">봉인은 그날 오전 9시 반, 조용히 풀립니다</p>
     </div>
 
     <ul class="envelopes">
@@ -1069,7 +1069,7 @@
       <!-- 12.08 -->
       <li>
         <button class="env is-locked" type="button" data-day="1208"
-                data-target="2026-12-07T15:00:00Z" aria-haspopup="dialog">
+                data-target="2026-12-08T00:30:00Z" aria-haspopup="dialog">
           <span class="env-inner">
             <svg class="env-flap" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true">
               <path d="M0 60 L50 16 L100 60"/>
@@ -1090,7 +1090,7 @@
       <!-- 12.11 -->
       <li>
         <button class="env is-locked" type="button" data-day="1211"
-                data-target="2026-12-10T15:00:00Z" aria-haspopup="dialog">
+                data-target="2026-12-11T00:30:00Z" aria-haspopup="dialog">
           <span class="env-inner">
             <svg class="env-flap" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true">
               <path d="M0 60 L50 16 L100 60"/>
@@ -1111,7 +1111,7 @@
       <!-- 12.15 -->
       <li>
         <button class="env is-locked" type="button" data-day="1215"
-                data-target="2026-12-14T15:00:00Z" aria-haspopup="dialog">
+                data-target="2026-12-15T00:30:00Z" aria-haspopup="dialog">
           <span class="env-inner">
             <svg class="env-flap" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true">
               <path d="M0 60 L50 16 L100 60"/>
@@ -1972,7 +1972,7 @@
         env.inner.classList.add('shake');
         setTimeout(function () { env.inner.classList.remove('shake'); }, 520);
         var m = DAYS[env.day].month;
-        showToast('12월 ' + m + '일 자정(00:00)에 열립니다 💌');
+        showToast('12월 ' + m + '일 오전 9시 30분에 열립니다 💌');
         return;
       }
       if (isRead(env.day)) {
@@ -2570,7 +2570,7 @@
   var behindOpen = false;
   var behindTimer = 0;
 
-  /* 세 통이 모두 열린 뒤(12.15 00:00 KST 이후 · ?preview=1)에만 모습을 드러냅니다 */
+  /* 세 통이 모두 열린 뒤(12.15 09:30 KST 이후 · ?preview=1)에만 모습을 드러냅니다 */
   function syncBehind() {
     if (!behindCard || !behindCard.hidden) return;
     var all = envelopes.length > 0 && envelopes.every(function (e) { return e.unlocked; });

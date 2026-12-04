@@ -1714,7 +1714,11 @@
       image: '',
       video: '',
       poster: '',
-      videoCaption: '영상편지 · 12.11'
+      videoCaption: '영상편지 · 12.11',
+      /* 23줄 손글씨 PNG (photos/1211/line-01.png ~ line-23.png)
+         i: 줄 번호 · w/h: PNG 폭·높이 · bl: PNG 위에서 기준선까지 · p: 문단 번호(1~9)
+         빈 줄로 나뉜 문단 9개: 3·2·2·2·3·3·3·3·2줄 */
+      lines: [{"i":1,"w":774,"h":173,"bl":141,"p":1},{"i":2,"w":1063,"h":179,"bl":136,"p":1},{"i":3,"w":1070,"h":173,"bl":135,"p":1},{"i":4,"w":1791,"h":150,"bl":122,"p":2},{"i":5,"w":1616,"h":169,"bl":141,"p":2},{"i":6,"w":2142,"h":163,"bl":128,"p":3},{"i":7,"w":1092,"h":169,"bl":134,"p":3},{"i":8,"w":1245,"h":156,"bl":127,"p":4},{"i":9,"w":1203,"h":156,"bl":135,"p":4},{"i":10,"w":1876,"h":182,"bl":146,"p":5},{"i":11,"w":1466,"h":179,"bl":151,"p":5},{"i":12,"w":975,"h":166,"bl":128,"p":5},{"i":13,"w":1339,"h":147,"bl":118,"p":6},{"i":14,"w":1502,"h":156,"bl":129,"p":6},{"i":15,"w":563,"h":182,"bl":121,"p":6},{"i":16,"w":1369,"h":153,"bl":129,"p":7},{"i":17,"w":1235,"h":179,"bl":141,"p":7},{"i":18,"w":1508,"h":176,"bl":140,"p":7},{"i":19,"w":1980,"h":173,"bl":135,"p":8},{"i":20,"w":1265,"h":176,"bl":130,"p":8},{"i":21,"w":576,"h":160,"bl":141,"p":8},{"i":22,"w":1268,"h":179,"bl":143,"p":9},{"i":23,"w":1352,"h":169,"bl":131,"p":9}]
     },
     '1215': {
       id: '1215',
@@ -2000,21 +2004,34 @@
 
   function r2(n) { return Math.round(n * 100) / 100; }
 
-  /* 24줄 손글씨 PNG 경로 — 단일 파일본(index-single.html)에서는 같은 자리에
+  /* 손글씨 줄 PNG 경로 — 단일 파일본(index-single.html)에서는 '날짜/줄번호' 키로
      data URI가 박혀 있어 그대로 쓰입니다(index.html은 상대 경로). */
-  function lineSrc(i) {
+  function lineSrc(day, i) {
     var m = window.__AW_LINES;
-    return (m && m[String(i)]) || ('photos/1208/line-' + pad(i) + '.png');
+    day = day || '1208';
+    if (m) {
+      if (m[day + '/' + i]) return m[day + '/' + i];
+      if (day === '1208' && m[String(i)]) return m[String(i)];   /* 예전 단일본 호환 */
+    }
+    return 'photos/' + day + '/line-' + pad(i) + '.png';
+  }
+
+  /* 편지 한 줄의 잉크 높이(px) — 줄이 유난히 길면 편지지 폭(402px)에 맞게 줄여 씁니다 */
+  function lineInk(d) {
+    if (d.ink) return d.ink;
+    var maxW = 1;
+    (d.lines || []).forEach(function (l) { if (l.w > maxW) maxW = l.w; });
+    return Math.min(LINE_INK, r2((LINE_W - 4) * 100 / maxW));
   }
 
   function letterLinesMarkup(d) {
-    var y = LINE_TOP, prev = null, out = [], k = LINE_INK / 100;
+    var y = LINE_TOP, prev = null, out = [], k = lineInk(d) / 100;
     d.lines.forEach(function (l) {
       if (prev !== null && l.p !== prev) y += LINE_RULE * LINE_PARA;
       prev = l.p;
       out.push(
         '<img class="letter-line" data-i="' + l.i + '"' +
-          ' src="' + lineSrc(l.i) + '"' +
+          ' src="' + lineSrc(d.id, l.i) + '"' +
           ' alt="손편지 ' + l.i + '번째 줄"' +
           ' style="top:' + r2(y - l.bl * k) + 'px;height:' + r2(l.h * k) + 'px">'
       );
@@ -2114,11 +2131,13 @@
   }
 
   /* 문단을 무대 폭에 맞춰 키우고, 각 줄은 PNG의 기준선(bl)을 살려 자연스럽게 쌓습니다 */
-  function buildStagePara(par, avail) {
+  function buildStagePara(par, avail, day) {
+    var d = DAYS[day || '1208'] || {};
     var maxW = 1;
     par.lines.forEach(function (l) { if (l.w > maxW) maxW = l.w; });
     var s = Math.min(STAGE_MAX_S, avail / maxW);
-    var pitch = STAGE_PITCH * STAGE_AIR * s;
+    /* 무대 한 줄 간격 = 편지지 괘선(29px)에 해당하는 PNG 픽셀 — 잉크 크기에 맞춰 환산 */
+    var pitch = (LINE_RULE * 100 / lineInk(d)) * STAGE_AIR * s;
     var tops = [], minTop = Infinity, maxBot = -Infinity;
     par.lines.forEach(function (l, k) {
       var t = k * pitch - l.bl * s;
@@ -2132,7 +2151,7 @@
     box.style.height = r2(maxBot - minTop) + 'px';
     par.lines.forEach(function (l, k) {
       var im = document.createElement('img');
-      im.src = lineSrc(l.i);
+      im.src = lineSrc(day || '1208', l.i);
       im.alt = '손편지 ' + l.i + '번째 줄';
       im.style.top = r2(tops[k] - minTop) + 'px';
       im.style.height = r2(l.h * s) + 'px';
@@ -2166,7 +2185,7 @@
     stageState.i = i;
     stageSlot.innerHTML = '';
     stageSlot.classList.remove('is-in', 'is-out');
-    stageSlot.appendChild(buildStagePara(paras[i], stageAvail()));
+    stageSlot.appendChild(buildStagePara(paras[i], stageAvail(), stageState.day));
     stageMeter(i, paras.length);
     /* 레이아웃이 잡힌 다음 프레임에 떠오르게 */
     requestAnimationFrame(function () {

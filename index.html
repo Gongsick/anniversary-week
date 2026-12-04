@@ -618,6 +618,69 @@
     will-change:opacity,transform;
   }
   .letter-line.is-in{opacity:1;transform:none}
+
+  /* ── 12/8 손편지 1단계: 한 호흡(1~3줄)씩 단독으로 교체되는 상영 무대 ── */
+  .sheet.is-tall{height:90vh;height:90dvh}
+  .sheet.is-stage .sheet-scroll{
+    display:flex;flex-direction:column;overflow:hidden;
+    padding-bottom:calc(16px + env(safe-area-inset-bottom));
+  }
+  .sheet.is-stage .sheet-note,
+  .sheet.is-stage .sheet-foot,
+  .sheet.is-stage .letter-paper,
+  .sheet.is-stage .letter-again{display:none}
+  .letter-stage{display:none}
+  .sheet.is-stage .letter-stage{
+    display:flex;flex-direction:column;
+    flex:1 1 auto;min-height:0;margin:14px 0 0;
+  }
+  .stage-meter{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 2px}
+  .stage-dots{display:flex;align-items:center;gap:5px}
+  .stage-dot{
+    width:4px;height:4px;border-radius:50%;background:rgba(180,139,76,.24);
+    transition:background .45s var(--ease),transform .45s var(--ease),box-shadow .45s var(--ease);
+  }
+  .stage-dot.is-done{background:rgba(180,139,76,.55)}
+  .stage-dot.is-on{background:var(--gold);transform:scale(1.5);box-shadow:0 0 0 3px rgba(216,182,120,.2)}
+  .stage-count{
+    font-family:var(--serif);font-size:9px;letter-spacing:.22em;color:var(--ink-faint);
+    font-variant-numeric:tabular-nums;
+  }
+  .stage-body{
+    position:relative;display:flex;align-items:center;justify-content:center;
+    flex:1 1 auto;min-height:190px;
+    cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  }
+  .stage-body::before{
+    content:'';position:absolute;left:2%;right:2%;top:-8%;bottom:-8%;pointer-events:none;
+    background:radial-gradient(58% 50% at 50% 50%,rgba(255,255,255,.78),rgba(255,255,255,0) 74%);
+  }
+  .stage-body:focus-visible{outline:2px solid var(--gold-2);outline-offset:4px;border-radius:14px}
+  .stage-slot{
+    position:relative;width:100%;
+    opacity:0;transform:translateY(15px);
+    transition:opacity .64s cubic-bezier(.22,.68,.24,1),transform .64s cubic-bezier(.22,.68,.24,1);
+    will-change:opacity,transform;
+  }
+  .stage-slot.is-in{opacity:1;transform:none}
+  .stage-slot.is-out{opacity:0;transform:translateY(-10px);transition:opacity .44s ease,transform .44s ease}
+  .stage-para{position:relative;margin:0 auto}
+  .stage-para img{position:absolute;left:0;display:block;width:auto;max-width:none}
+  .stage-foot{display:flex;flex-direction:column;align-items:center;gap:9px;margin:14px 0 0}
+  .stage-hint{margin:0;font-size:10px;letter-spacing:.02em;color:var(--ink-faint)}
+  .stage-skip{
+    display:inline-flex;align-items:center;gap:4px;padding:7px 15px 6px;border-radius:99px;
+    border:1px solid var(--gold-line);background:rgba(255,255,255,.66);
+    font-family:var(--kr);font-size:11px;letter-spacing:.03em;color:#7A5C34;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .stage-skip:active{background:var(--cream-deep)}
+  .stage-skip:focus-visible{outline:2px solid var(--gold-2);outline-offset:2px}
+  .letter-again{display:none;justify-content:center;margin:16px 0 0}
+  .letter-again.is-show{display:flex}
+  .letter-paper.is-enter{animation:paperIn .72s cubic-bezier(.22,.68,.24,1) both}
+  @keyframes paperIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
   .photo-ph{
     position:relative;
     display:block;width:100%;margin:0;padding:28px 16px 24px;
@@ -1137,7 +1200,23 @@
       <h2 class="sheet-title" id="sheetTitle"></h2>
       <p class="sheet-sub" id="sheetSub"></p>
       <p class="sheet-note" id="sheetNote"></p>
+      <div class="letter-stage" id="letterStage">
+        <div class="stage-meter">
+          <span class="stage-dots" id="stageDots" aria-hidden="true"></span>
+          <span class="stage-count" id="stageCount">1 / 10</span>
+        </div>
+        <div class="stage-body" id="stageBody" role="button" tabindex="0" aria-label="화면을 누르면 다음 구절로 넘어갑니다">
+          <div class="stage-slot" id="stageSlot"></div>
+        </div>
+        <div class="stage-foot">
+          <p class="stage-hint">탭하면 다음 구절 · 잠시 뒤 저절로 넘어가요</p>
+          <button class="stage-skip" id="stageSkip" type="button">전체 편지 바로 보기 ›</button>
+        </div>
+      </div>
       <div class="letter-paper" id="letterPaper"></div>
+      <div class="letter-again" id="letterAgain">
+        <button class="stage-skip" id="letterAgainBtn" type="button">↻ 처음부터 다시 보기</button>
+      </div>
       <p class="sheet-foot">Family Anniversary Week · 2026</p>
     </div>
   </article>
@@ -1621,8 +1700,9 @@
       poster: '',
       videoCaption: '영상편지 · 12.08',
       /* 24줄 손글씨 PNG (photos/1208/line-01.png ~ line-24.png)
-         i: 줄 번호 · h: PNG 높이 · bl: PNG 위에서 기준선까지 · p: 문단 번호 */
-      lines: [{"i":1,"h":172,"bl":133,"p":1},{"i":2,"h":175,"bl":149,"p":1},{"i":3,"h":169,"bl":144,"p":2},{"i":4,"h":200,"bl":162,"p":2},{"i":5,"h":166,"bl":135,"p":2},{"i":6,"h":172,"bl":134,"p":3},{"i":7,"h":163,"bl":129,"p":3},{"i":8,"h":181,"bl":134,"p":3},{"i":9,"h":166,"bl":136,"p":4},{"i":10,"h":160,"bl":129,"p":4},{"i":11,"h":157,"bl":126,"p":5},{"i":12,"h":181,"bl":135,"p":5},{"i":13,"h":172,"bl":135,"p":6},{"i":14,"h":175,"bl":141,"p":6},{"i":15,"h":157,"bl":131,"p":6},{"i":16,"h":163,"bl":134,"p":7},{"i":17,"h":169,"bl":130,"p":7},{"i":18,"h":160,"bl":133,"p":8},{"i":19,"h":166,"bl":133,"p":8},{"i":20,"h":142,"bl":115,"p":8},{"i":21,"h":166,"bl":131,"p":9},{"i":22,"h":163,"bl":129,"p":9},{"i":23,"h":181,"bl":147,"p":10},{"i":24,"h":169,"bl":124,"p":10}]
+         i: 줄 번호 · w/h: PNG 폭·높이 · bl: PNG 위에서 기준선까지 · p: 문단 번호(1~10)
+         p가 같은 줄끼리 한 호흡(1단계 무대에서 함께 등장합니다) */
+      lines: [{"i":1,"w":918,"h":172,"bl":133,"p":1},{"i":2,"w":845,"h":175,"bl":149,"p":1},{"i":3,"w":744,"h":169,"bl":144,"p":2},{"i":4,"w":1256,"h":200,"bl":162,"p":2},{"i":5,"w":802,"h":166,"bl":135,"p":2},{"i":6,"w":1591,"h":172,"bl":134,"p":3},{"i":7,"w":891,"h":163,"bl":129,"p":3},{"i":8,"w":1368,"h":181,"bl":134,"p":3},{"i":9,"w":1414,"h":166,"bl":136,"p":4},{"i":10,"w":1192,"h":160,"bl":129,"p":4},{"i":11,"w":2029,"h":157,"bl":126,"p":5},{"i":12,"w":985,"h":181,"bl":135,"p":5},{"i":13,"w":1588,"h":172,"bl":135,"p":6},{"i":14,"w":1304,"h":175,"bl":141,"p":6},{"i":15,"w":964,"h":157,"bl":131,"p":6},{"i":16,"w":1688,"h":163,"bl":134,"p":7},{"i":17,"w":1618,"h":169,"bl":130,"p":7},{"i":18,"w":1116,"h":160,"bl":133,"p":8},{"i":19,"w":1852,"h":166,"bl":133,"p":8},{"i":20,"w":747,"h":142,"bl":115,"p":8},{"i":21,"w":1268,"h":166,"bl":131,"p":9},{"i":22,"w":1064,"h":163,"bl":129,"p":9},{"i":23,"w":1107,"h":181,"bl":147,"p":10},{"i":24,"w":802,"h":169,"bl":124,"p":10}]
     },
     '1211': {
       id: '1211',
@@ -1920,6 +2000,13 @@
 
   function r2(n) { return Math.round(n * 100) / 100; }
 
+  /* 24줄 손글씨 PNG 경로 — 단일 파일본(index-single.html)에서는 같은 자리에
+     data URI가 박혀 있어 그대로 쓰입니다(index.html은 상대 경로). */
+  function lineSrc(i) {
+    var m = window.__AW_LINES;
+    return (m && m[String(i)]) || ('photos/1208/line-' + pad(i) + '.png');
+  }
+
   function letterLinesMarkup(d) {
     var y = LINE_TOP, prev = null, out = [], k = LINE_INK / 100;
     d.lines.forEach(function (l) {
@@ -1927,7 +2014,7 @@
       prev = l.p;
       out.push(
         '<img class="letter-line" data-i="' + l.i + '"' +
-          ' src="photos/1208/line-' + pad(l.i) + '.png"' +
+          ' src="' + lineSrc(l.i) + '"' +
           ' alt="손편지 ' + l.i + '번째 줄"' +
           ' style="top:' + r2(y - l.bl * k) + 'px;height:' + r2(l.h * k) + 'px">'
       );
@@ -1983,6 +2070,205 @@
   function stopLetterLines() {
     if (lineObserver) { lineObserver.disconnect(); lineObserver = null; }
   }
+
+  /* ── 12/8 손편지 1단계: 한 호흠(1~3줄)씩 단독으로 떠오렀다 완전히 사라지는 무대 ──
+     p가 같은 줄들이 한 문단입니다. 자동 진행 · 무대 탭으로 다음 · '전체 편지 바로 보기'로 건너뛰기.
+     마지막 문단이 사라지면 2단계(24줄 전체 편지지)로 크로스페이드하듯 넘아갑니다. */
+  var sheetEl = $('#sheetLayer .sheet');
+  var stageBody = $('#stageBody');
+  var stageSlot = $('#stageSlot');
+  var stageDots = $('#stageDots');
+  var stageCount = $('#stageCount');
+  var stageSkip = $('#stageSkip');
+  var letterAgain = $('#letterAgain');
+  var letterAgainBtn = $('#letterAgainBtn');
+
+  var stageState = { on: false, i: 0, paras: null, timers: [], day: null, finishing: false };
+
+  var STAGE_PITCH = 148.7;   /* 편지지 설계에서 한 줄 간격(29px)에 해당하는 PNG 픽셀 */
+  var STAGE_AIR = 1.16;      /* 무대에서는 줄 사이에 숨실 틈을 조금 더 */
+  var STAGE_MAX_S = 0.34;    /* 아주 짧은 줄이 지나치게 커지지 않도록 */
+
+  function stageTimersClear() {
+    stageState.timers.forEach(clearTimeout);
+    stageState.timers = [];
+  }
+  function stageAfter(fn, ms) {
+    stageState.timers.push(setTimeout(fn, ms));
+  }
+
+  /* lines 배열을 p(문단 번호)로 묶어 "한 호흠" 단위로 나눕니다 */
+  function letterParas(d) {
+    var out = [], cur = null;
+    (d.lines || []).forEach(function (l) {
+      if (!cur || cur.p !== l.p) { cur = { p: l.p, lines: [] }; out.push(cur); }
+      cur.lines.push(l);
+    });
+    return out;
+  }
+
+  function stageAvail() {
+    var w = stageBody ? stageBody.clientWidth : 0;
+    if (!(w > 40)) w = sheetEl ? sheetEl.clientWidth - 46 : 344;
+    return Math.max(160, w - 10);
+  }
+
+  /* 문단을 무대 폭에 맞춰 키우고, 각 줄은 PNG의 기준선(bl)을 살려 자연스럽게 쌓습니다 */
+  function buildStagePara(par, avail) {
+    var maxW = 1;
+    par.lines.forEach(function (l) { if (l.w > maxW) maxW = l.w; });
+    var s = Math.min(STAGE_MAX_S, avail / maxW);
+    var pitch = STAGE_PITCH * STAGE_AIR * s;
+    var tops = [], minTop = Infinity, maxBot = -Infinity;
+    par.lines.forEach(function (l, k) {
+      var t = k * pitch - l.bl * s;
+      tops.push(t);
+      if (t < minTop) minTop = t;
+      if (t + l.h * s > maxBot) maxBot = t + l.h * s;
+    });
+    var box = document.createElement('div');
+    box.className = 'stage-para';
+    box.style.width = r2(maxW * s) + 'px';
+    box.style.height = r2(maxBot - minTop) + 'px';
+    par.lines.forEach(function (l, k) {
+      var im = document.createElement('img');
+      im.src = lineSrc(l.i);
+      im.alt = '손편지 ' + l.i + '번째 줄';
+      im.style.top = r2(tops[k] - minTop) + 'px';
+      im.style.height = r2(l.h * s) + 'px';
+      box.appendChild(im);
+    });
+    return box;
+  }
+
+  function stageMeter(i, total) {
+    if (!stageDots) return;
+    if (stageDots.children.length !== total) {
+      stageDots.innerHTML = '';
+      for (var k = 0; k < total; k++) {
+        var dot = document.createElement('span');
+        dot.className = 'stage-dot';
+        stageDots.appendChild(dot);
+      }
+    }
+    Array.prototype.forEach.call(stageDots.children, function (el, k) {
+      el.classList.toggle('is-on', k === i);
+      el.classList.toggle('is-done', k < i);
+    });
+    if (stageCount) stageCount.textContent = (i + 1) + ' / ' + total;
+  }
+
+  function stageSet(i) {
+    stageTimersClear();
+    var paras = stageState.paras || [];
+    if (!stageState.on) return;
+    if (i >= paras.length) { stageFinish(); return; }
+    stageState.i = i;
+    stageSlot.innerHTML = '';
+    stageSlot.classList.remove('is-in', 'is-out');
+    stageSlot.appendChild(buildStagePara(paras[i], stageAvail()));
+    stageMeter(i, paras.length);
+    /* 레이아웃이 잡힌 다음 프레임에 떠오르게 */
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { stageSlot.classList.add('is-in'); });
+    });
+    /* 2줄 2.4초 · 3줄 3.2초 (읽기 충분한 시간) + 떠오르는 시간 */
+    var dwell = 2400 + Math.max(0, paras[i].lines.length - 2) * 800;
+    stageAfter(function () {
+      stageLeave(function () { stageSet(stageState.i + 1); });
+    }, 640 + dwell);
+  }
+
+  /* 현재 구절이 완전히 사라진 뒤에만 다음 구절이 나타나도록 분리 */
+  function stageLeave(done) {
+    stageSlot.classList.remove('is-in');
+    stageSlot.classList.add('is-out');
+    stageAfter(function () { if (done) done(); }, 460);
+  }
+
+  function stageNextByTap() {
+    if (!stageState.on) return;
+    if (!stageSlot.firstElementChild) return;   /* 첫 구절이 뜨기 전 */
+    if (stageSlot.classList.contains('is-out')) return;
+    stageTimersClear();
+    stageLeave(function () { stageSet(stageState.i + 1); });
+  }
+
+  function stageBegin(d, delay) {
+    stageTimersClear();
+    stageState.finishing = false;
+    stageState.paras = letterParas(d);
+    stageState.day = d.id;
+    stageState.i = 0;
+    stageState.on = true;
+    stageSlot.innerHTML = '';
+    stageSlot.classList.remove('is-in', 'is-out');
+    if (letterAgain) letterAgain.classList.remove('is-show');
+    letterPaper.classList.remove('is-enter');
+    stageMeter(0, stageState.paras.length);
+    stageAfter(function () { stageSet(0); }, delay || 0);
+  }
+
+  /* 1단계 → 2단계: 구절이 사라진 빈 크림색 위에서 전체 편지지가 떠오릅니다 */
+  function stageFinish() {
+    if (!sheetEl.classList.contains('is-stage')) return;
+    if (stageState.finishing) return;
+    stageState.finishing = true;
+    stageState.on = false;
+    stageTimersClear();
+    if (!REDUCE) {
+      stageSlot.classList.remove('is-in');
+      stageSlot.classList.add('is-out');
+    }
+    stageAfter(function () {
+      stageState.finishing = false;
+      stageSlot.innerHTML = '';
+      stageSlot.classList.remove('is-in', 'is-out');
+      sheetEl.classList.remove('is-stage');
+      sheetEl.classList.add('is-full');
+      if (letterAgain) letterAgain.classList.add('is-show');
+      letterPaper.classList.add('is-enter');
+      sheetScroll.scrollTop = 0;
+      layoutLetterLines();
+      animateLetterLines();
+    }, REDUCE ? 0 : 420);
+  }
+
+  /* 2단계 → 1단계: 처음부터 다시 보기 */
+  function stageReplay() {
+    var d = DAYS[stageState.day || '1208'];
+    if (!d || !d.lines || !d.lines.length) return;
+    stopLetterLines();
+    sheetEl.classList.remove('is-full');
+    sheetEl.classList.add('is-stage');
+    if (letterAgain) letterAgain.classList.remove('is-show');
+    letterPaper.classList.remove('is-enter');
+    sheetScroll.scrollTop = 0;
+    stageBegin(d, 120);
+  }
+
+  /* 시트를 닫거나 다른 편지를 열 때 타이머·무대를 깨끗하게 정리 */
+  function stageStop() {
+    stageState.on = false;
+    stageState.finishing = false;
+    stageTimersClear();
+    if (stageSlot) {
+      stageSlot.innerHTML = '';
+      stageSlot.classList.remove('is-in', 'is-out');
+    }
+  }
+
+  if (stageBody) {
+    stageBody.addEventListener('click', stageNextByTap);
+    stageBody.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        stageNextByTap();
+      }
+    });
+  }
+  if (stageSkip) stageSkip.addEventListener('click', function () { stageFinish(); });
+  if (letterAgainBtn) letterAgainBtn.addEventListener('click', stageReplay);
 
   function buildLetterBody(d) {
     var parts = [];
@@ -2041,10 +2327,20 @@
     sheetNote.textContent = d.note;
 
     stopLetterLines();
-    letterPaper.classList.toggle('has-lines', !!(d.lines && d.lines.length));
+    stageStop();
+
+    /* 12/8처럼 줄 단위 손글씨가 있으면 1단계 무대부터 (모션 줄임 설정에서는 바로 전체 편지지) */
+    var hasLines = !!(d.lines && d.lines.length);
+    var useStage = hasLines && !REDUCE;
+    sheetEl.classList.toggle('is-tall', hasLines);
+    sheetEl.classList.toggle('is-stage', useStage);
+    sheetEl.classList.toggle('is-full', hasLines && !useStage);
+    if (letterAgain) letterAgain.classList.toggle('is-show', hasLines && !useStage);
+    letterPaper.classList.remove('is-enter');
+    letterPaper.classList.toggle('has-lines', hasLines);
     letterPaper.innerHTML = buildLetterBody(d);
     layoutLetterLines();
-    animateLetterLines();
+    if (!useStage) animateLetterLines();
 
     /* 영상편지가 재생되면 BGM을 잠시 멈추고, 끝나거나 멈추면 다시 재생 */
     var vid = letterPaper.querySelector('video');
@@ -2067,6 +2363,8 @@
       requestAnimationFrame(function () {
         sheetLayer.classList.add('is-show');
         layoutLetterLines();
+        /* 시트가 올라오는 동안 잠시 숨을 고르고 첫 구절부터 */
+        if (useStage) stageBegin(d, 320);
         var closeBtn = $('.sheet-close', sheetLayer);
         if (closeBtn) closeBtn.focus({ preventScroll: true });
       });
@@ -2079,6 +2377,7 @@
     if (v && !v.paused) { try { v.pause(); } catch (err) {} }
     if (window.__bgmHold) window.__bgmHold(false);
     stopLetterLines();
+    stageStop();   /* 1단계 교체 상영 타이머까지 깔끔하게 정리 */
 
     sheetLayer.classList.remove('is-show');
     document.body.classList.remove('is-locked-scroll');
@@ -2094,12 +2393,20 @@
     el.addEventListener('click', closeSheet);
   });
 
-  /* 회전·창 크기가 바뀌면 손편지 줄 배율을 다시 계산 */
+  /* 회전·창 크기가 바뀌면 손편지 줄 배율을 다시 계산 (무대 위 구절도 다시 맞춤) */
   var lineResizeTimer = 0;
   window.addEventListener('resize', function () {
     if (!letterPaper.querySelector('.letter-lines')) return;
     clearTimeout(lineResizeTimer);
-    lineResizeTimer = setTimeout(layoutLetterLines, 140);
+    lineResizeTimer = setTimeout(function () {
+      layoutLetterLines();
+      if (stageState.on && stageState.paras && stageState.paras[stageState.i]) {
+        var cur = stageState.paras[stageState.i];
+        stageSlot.innerHTML = '';
+        stageSlot.appendChild(buildStagePara(cur, stageAvail()));
+        stageSlot.classList.add('is-in');
+      }
+    }, 140);
   });
 
   /* ────────────────────────────  zoom viewer  ──────────────────────────── */

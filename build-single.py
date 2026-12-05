@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""index.html (+ ticket.png, bgm.mp3, photos/1208·1211/line-*.png) → index-single.html
+"""index.html (+ ticket.png, bgm.mp3, photos/1208·1211/line-*.png, videos/1215 포스터) → index-single.html
 
-티켓·배경음악·손글씨 줄(12/8 24줄, 12/11 23줄)을 파일 안에 넣은 단일 파일 사본을 다시 만듭니다.
+티켓·배경음악·손글씨 줄(12/8 24줄, 12/11 23줄)과 12/15 영상 포스터를 파일 안에 넣은 단일 파일 사본을 다시 만듭니다.
+12/15 영상(15MB)은 파일에 넣지 않고 배포본(gongsick.github.io/anniversary-week/videos/1215.mp4)을 가리킵니다.
 본문(index.html)을 고친 뒤 이 스크립트를 돌리면 두 파일이 다시 같은 내용이 됩니다.
 
     python3 build-single.py
@@ -24,6 +25,11 @@ LINES_DIRS = [("1208", os.path.join(HERE, "photos", "1208"), 24),
               ("1211", os.path.join(HERE, "photos", "1211"), 23)]
 IMG_REF = 'src="./ticket.png"'
 AUD_REF = 'src="./bgm.mp3"'
+# 12/15 영상편지(15MB)는 파일 안에 넣으면 20MB를 넘겨 카톡으로 보내기 어렵습니다.
+# 단일 파일에서는 배포본의 영상을 가리키게 하고, 작은 포스터만 파일 안에 넣습니다.
+VIDEO_REF = "video: 'videos/1215.mp4'"
+VIDEO_ABS = "video: 'https://gongsick.github.io/anniversary-week/videos/1215.mp4'"
+POSTER_REF = "poster: 'videos/1215-poster.jpg'"
 
 
 def existing_assets():
@@ -75,6 +81,15 @@ def main():
             sys.exit("index.html 안에서 %s 를 한 번만 찾을 수 있어야 합니다 (발견 %d회)." % (ref, html.count(ref)))
 
     html = html.replace(IMG_REF, 'src="' + img + '"').replace(AUD_REF, 'src="' + aud + '"')
+
+    # 12/15 영상편지: 영상은 배포본 URL, 포스터는 파일 안에
+    if html.count(VIDEO_REF) == 1:
+        html = html.replace(VIDEO_REF, VIDEO_ABS)
+    poster_path = os.path.join(HERE, "videos", "1215-poster.jpg")
+    if html.count(POSTER_REF) == 1 and os.path.isfile(poster_path):
+        with open(poster_path, "rb") as f:
+            html = html.replace(POSTER_REF, "poster: 'data:image/jpeg;base64," +
+                                base64.b64encode(f.read()).decode() + "'")
 
     lines = lines_script()
     if lines and html.count("</head>") == 1:

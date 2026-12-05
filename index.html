@@ -696,14 +696,21 @@
 
   /* ── 편지 미디어: 사진 · 영상 혼합 ── */
   .letter-media{display:grid;gap:12px}
-  .letter-video{margin:0}
+  .letter-video{margin:0;text-align:center}
+  /* 세로(9:16) 영상: 폭을 100%로 두고, 높이가 62dvh를 넘지 않게 폭도 함께 줄여 비율을 지킵니다 */
   .letter-video video{
-    display:block;width:100%;max-width:100%;height:auto;min-height:170px;max-height:62vh;max-height:62dvh;
+    display:block;width:100%;height:auto;margin:0 auto;
+    aspect-ratio:9 / 16;
+    max-width:min(100%,calc(62vh * 9 / 16));
+    max-width:min(100%,calc(62dvh * 9 / 16));
+    max-height:62vh;max-height:62dvh;
+    min-height:0;
+    object-fit:contain;
     border-radius:10px;background:#201810;
     box-shadow:0 10px 22px -16px rgba(40,28,16,.85), 0 0 0 1px rgba(180,139,76,.18);
   }
   .letter-video-cap{
-    display:flex;align-items:center;gap:6px;margin:9px 0 0;
+    display:flex;align-items:center;justify-content:center;gap:6px;margin:9px 0 0;
     font-family:var(--serif);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);
   }
   .letter-video-cap i{font-style:normal;font-size:8px}
@@ -1728,8 +1735,8 @@
       note: '윤서야, 첫 생일 축하해. 엄마 아빠 1년 차, 무사히 졸업!',
       sign: 'from. 아빠',
       image: '',
-      video: '',
-      poster: '',
+      video: 'videos/1215.mp4',
+      poster: 'videos/1215-poster.jpg',
       videoCaption: '영상편지 · 12.15'
     }
   };
@@ -2374,6 +2381,7 @@
 
     clearTimeout(sheetTimer);
     sheetLayer.hidden = false;
+    sheetScroll.scrollTop = 0;   /* 앞서 본 편지의 스크롤 위치가 남지 않도록 */
     document.body.classList.add('is-locked-scroll');
     /* 숨김 상태에서는 폭을 잴 수 없으니, 보이게 만든 뒤 줄 배율을 계산합니다 */
     layoutLetterLines();

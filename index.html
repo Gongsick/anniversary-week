@@ -9,7 +9,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#FBF5E9">
-<meta name="description" content="2026 가족 기념일 위크 · 세 통의 손편지 타임캡슐">
+<meta name="description" content="2026 가족 기념일 위크 · 손편지 두 통, 영상편지 한 통의 타임캡슐">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://gongsick.github.io/anniversary-week/">
 <meta property="og:title" content="2026 우리 가족 기념일 위크 💌">
@@ -1032,7 +1032,7 @@
     </h1>
     <p class="hero-sub">
       <b>박준영 · 홍영주 · 박윤서</b>의 첫 기념일 위크<br>
-      세 통의 손편지가 날짜에 맞춰 봉인을 풀어요
+      손편지 두 통, 영상편지 한 통이 날짜에 맞춰 봉인을 풀어요
     </p>
     <div class="rule"><i>◆</i></div>
 
@@ -1067,7 +1067,7 @@
 
   <section class="letters" aria-labelledby="lettersTitle">
     <div class="sec-head">
-      <h2 class="sec-title" id="lettersTitle">세 통의 손편지</h2>
+      <h2 class="sec-title" id="lettersTitle">세 통의 편지</h2>
       <p class="sec-sub">봉인은 그날 오전 9시 반, 조용히 풀립니다</p>
     </div>
 
@@ -1127,7 +1127,7 @@
               <span class="env-date">12.15 <em>TUE</em></span>
               <span class="env-tag">첫 생일</span>
             </span>
-            <span class="env-title">윤서, 엄마 아빠 1년 차</span>
+            <span class="env-title">엄마 아빠 1년 차, 무사히 졸업</span>
             <span class="env-meta" data-count>봉인되어 있어요 · 남은 시간을 세는 중</span>
             <span class="seal" aria-hidden="true">
               <svg viewBox="0 0 100 100"><use href="#seal-shape"/><text x="50" y="60" text-anchor="middle">YS</text></svg>
@@ -1696,6 +1696,7 @@
       month: 8, dayText: '12월 8일 화요일',
       title: '결혼 2주년',
       sub: '우리가 부부가 된 날',
+      kind: '손편지',
       note: '2024년 12월 8일. 두 사람이 가족이 된 날이에요.',
       sign: 'from. 준영',
       /* ── 콘텐츠 슬롯 ──
@@ -1716,6 +1717,7 @@
       month: 11, dayText: '12월 11일 금요일',
       title: '연애 시작 기념일',
       sub: '설렘이 시작된 그날',
+      kind: '손편지',
       note: '그날의 설렘을 아직도 기억해. 오늘도 같은 마음이야.',
       sign: 'from. 준영',
       image: '',
@@ -1732,8 +1734,9 @@
       month: 15, dayText: '12월 15일 화요일',
       title: '윤서 첫 생일',
       sub: '엄마 · 아빠 1년 차 졸업',
-      note: '윤서야, 첫 생일 축하해. 엄마 아빠 1년 차, 무사히 졸업!',
-      sign: 'from. 아빠',
+      kind: '영상편지',
+      note: '여보, 지난 1년 동안 정말 고생 많았어. 엄마·아빠 1년 차, 무사히 졸업!',
+      sign: 'from. 준영',
       image: '',
       video: 'videos/1215.mp4',
       poster: 'videos/1215-poster.jpg',
@@ -1899,7 +1902,7 @@
 
   function applyRead(env) {
     env.btn.classList.add('is-read');
-    env.btn.setAttribute('aria-label', DAYS[env.day].title + ' 손편지 다시 보기');
+    env.btn.setAttribute('aria-label', DAYS[env.day].title + ' ' + (DAYS[env.day].kind || '편지') + ' 다시 보기');
     if (env.unlocked) env.meta.textContent = envStatusText(env);
   }
 
@@ -1947,7 +1950,7 @@
     if (isRead(env.day)) env.btn.classList.add('is-read');
     env.meta.classList.add('is-open-txt');
     env.meta.textContent = envStatusText(env);
-    env.btn.setAttribute('aria-label', DAYS[env.day].title + (isRead(env.day) ? ' 손편지 다시 보기' : ' 손편지 열기'));
+    env.btn.setAttribute('aria-label', DAYS[env.day].title + ' ' + (DAYS[env.day].kind || '편지') + (isRead(env.day) ? ' 다시 보기' : ' 열기'));
     if (!silent) {
       env.inner.classList.add('shake');
       setTimeout(function () { env.inner.classList.remove('shake'); }, 520);
